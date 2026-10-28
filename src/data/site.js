@@ -12,7 +12,7 @@ export const company = {
   brandSub: 'Yazılım & Girişim',
   motto: 'Fikirden koda, koddan ürüne.',
   description:
-    'Kendi girişimlerini geliştiren üç kişilik ekip. İşletmelere web, mobil ve sosyal medya yönetimi hizmeti veriyoruz.',
+    'Kendi girişimlerini geliştiren iki kişilik ekip. İşletmelere web, mobil ve sosyal medya yönetimi hizmeti veriyoruz.',
   email: 'corventech1@gmail.com',
   instagram: { handle: '@corventech.tr', url: 'https://www.instagram.com/corventech.tr/' },
   // Numara sitede yazı olarak gösterilmez, yalnızca bu bağlantının içinde durur.
@@ -55,10 +55,11 @@ export const contactChannels = [
   },
 ];
 
-// Yedi bağlantı dar masaüstünde taşmasın diye etiketler kısa tutulur.
+// Sekiz bağlantı dar masaüstünde taşmasın diye etiketler kısa tutulur.
 export const navLinks = [
   { label: 'Girişimler', href: '#girisimlerimiz' },
   { label: 'Referanslar', href: '#referanslar' },
+  { label: 'Sosyal Medya', href: '#sosyal-medya' },
   { label: 'Çözümler', href: '#cozumlerimiz' },
   { label: 'Paketler', href: '#paketler' },
   { label: 'Süreç', href: '#surec' },
@@ -84,6 +85,13 @@ export const sections = {
     title: 'Kendi geliştirdiğimiz ürünler',
     description:
       'Fikrinden yayına kadar kendi geliştirdiğimiz ürünler. Sitelerini ziyaret edebilir, detaylarına göz atabilirsiniz.',
+  },
+  socialMedia: {
+    icon: 'instagram',
+    tag: 'Sosyal Medya',
+    title: 'Yönettiğimiz hesaplar',
+    description:
+      'İçeriğini planlayıp paylaştığımız Instagram hesapları. Kartın üzerine tıklayarak hesabın kendisine ulaşabilirsiniz.',
   },
   solutions: {
     icon: 'code',
@@ -119,7 +127,7 @@ export const sections = {
     tag: 'Ekibimiz',
     title: 'Hakkımızda',
     description:
-      'CorvenTech, kendi girişimlerini geliştiren üç kişilik bir ekip. Fikirleri, insanların gerçekten kullanacağı çalışan ürünlere dönüştürüyoruz.',
+      'CorvenTech, kendi girişimlerini geliştiren iki kişilik bir ekip. Fikirleri, insanların gerçekten kullanacağı çalışan ürünlere dönüştürüyoruz.',
   },
   contact: {
     icon: 'mail',
@@ -181,6 +189,26 @@ export const ventures = [
     ],
     stack: ['React', 'Vite', 'Tailwind CSS', '.NET 8', 'PostgreSQL', 'Redis', 'SignalR'],
     url: 'https://www.dersmate.com',
+  },
+  {
+    id: 'sigorta-paneli',
+    name: 'Sigorta Acentesi Paneli',
+    category: 'Poliçe Takip Paneli',
+    tagline: 'Poliçe yenilemelerini kaçırmayan, acenteye özel takip paneli',
+    description:
+      'Sigorta acenteleri için müşteri, araç ve poliçe kayıtlarını tutan, yenileme tarihi yaklaşanları renkli uyarılarla gösteren web paneli.',
+    longDescription:
+      'Sigorta acentesi için geliştirdiğimiz bu panel, müşterileri, araçları, konut ve işyeri adreslerini ve poliçeleri tek yerde toplar. Yenileme tarihi yaklaşan ya da geçen poliçeler ana ekranda renkli olarak görünür; müşteriye tek tuşla WhatsApp hatırlatması gönderilir. Telefondan uygulama gibi açılır. Panel acenteye özeldir; giriş yapmak gerekir.',
+    icon: 'briefcase',
+    platform: 'Web paneli (telefona yüklenebilir)',
+    status: 'Kullanımda',
+    modules: [
+      { name: 'Yenileme uyarıları', description: 'Süresi geçen, 15 ve 30 gün içinde bitecek poliçeler renklerle ayrılır; menüde sayaç görünür.' },
+      { name: 'Müşteri ve araç kaydı', description: 'Bir müşteriye birden fazla araç ve adres bağlanır; ruhsat fotoğrafı telefondan eklenir.' },
+      { name: 'WhatsApp hatırlatma', description: 'Müşterinin yanındaki hazır mesajla tek tuşla hatırlatma gönderilir.' },
+      { name: 'Raporlar ve yedek', description: 'Yıllık poliçe, prim ve yenileme raporları alınır; kayıtlar tek tuşla ZIP olarak yedeklenir.' },
+    ],
+    stack: ['PHP 8', 'MySQL', 'Bootstrap'],
   },
   {
     id: 'siteflowtr',
@@ -260,18 +288,12 @@ export const solutions = [
  */
 export const references = [
   {
-    id: 'mygen',
-    name: 'My-Gen Biyoteknoloji',
-    category: 'Laboratuvar Ürünleri Kataloğu',
-    domain: 'mygenbio.com.tr',
-    url: 'https://www.mygenbio.com.tr',
-  },
-  {
-    id: 'broxdigital',
-    name: 'Brox Digital',
-    category: 'Dijital Pazarlama Ajansı',
-    domain: 'broxdigital.com',
-    url: 'https://www.broxdigital.com',
+    id: 'alora-dreams-garden',
+    name: 'Alora Dreams Garden',
+    category: 'Kır Düğünü ve Davet Mekânı',
+    location: 'İzmir',
+    domain: 'aloradreamsgarden.com.tr',
+    url: 'https://www.aloradreamsgarden.com.tr/',
   },
   {
     id: 'tugce-mimarlik',
@@ -295,6 +317,29 @@ export const references = [
     category: 'Pet Kuaförü ve Köpek Eğitimi',
     domain: 'bircanpetkuaför.com.tr',
     url: 'https://www.xn--bircanpetkuafr-7pb.com.tr/',
+  },
+];
+
+/**
+ * Yönettiğimiz sosyal medya hesapları. Yeni hesap için bu diziye bir nesne eklemek yeterli;
+ * `handle` @ işaretiyle yazılır, `url` hesabın profil adresidir.
+ */
+export const socialAccounts = [
+  {
+    id: 'nebulamimarlik',
+    name: 'Nebula Mimarlık',
+    category: 'Mimarlık',
+    platform: 'Instagram',
+    handle: '@nebulamimarlik',
+    url: 'https://www.instagram.com/nebulamimarlik/',
+  },
+  {
+    id: 'novainsaatyapi',
+    name: 'Nova İnşaat Yapı',
+    category: 'İnşaat',
+    platform: 'Instagram',
+    handle: '@novainsaatyapi',
+    url: 'https://www.instagram.com/novainsaatyapi/',
   },
 ];
 
@@ -385,16 +430,6 @@ export const founders = [
     links: {
       linkedin: 'https://www.linkedin.com/in/ardaerenglr',
       github: 'https://github.com/ArdaErenGuler',
-    },
-  },
-  {
-    id: 'abdullah-cosar',
-    name: 'Abdullah Coşar',
-    role: 'Kurucu Ortak',
-    photo: null,
-    links: {
-      linkedin: 'https://www.linkedin.com/in/abdullahcosar/',
-      github: 'https://github.com/Vellhale',
     },
   },
   {

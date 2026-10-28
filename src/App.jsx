@@ -7,6 +7,7 @@ import ContactModal from './components/modals/ContactModal';
 import Hero from './sections/Hero';
 import Ventures from './sections/Ventures';
 import References from './sections/References';
+import SocialMedia from './sections/SocialMedia';
 import Solutions from './sections/Solutions';
 import Packages from './sections/Packages';
 import Process from './sections/Process';
@@ -21,6 +22,7 @@ export default function App() {
         <Hero />
         <Ventures />
         <References />
+        <SocialMedia />
         <Solutions />
         <Packages />
         <Process />
