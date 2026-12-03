@@ -13,9 +13,10 @@ export default function Contact() {
         <SectionHeader index="07" tag={tag} title={title} description={description} />
       </Reveal>
 
-      <div className="mt-12">
+      {/* Üç kanal yan yana eşit kartlar; düğmeler her kartın en altında aynı hizada durur */}
+      <div className="mt-12 grid gap-4 md:grid-cols-3">
         {contactChannels.map((channel, index) => (
-          <Reveal key={channel.id} delay={index * 90} className="border-t border-line last:border-b">
+          <Reveal key={channel.id} delay={index * 90} className="h-full">
             <ContactCard channel={channel} primary={index === 0} />
           </Reveal>
         ))}

@@ -102,6 +102,16 @@
   }
 }
 
+/* Çözümler listesinde sıradaki hizmete geçişe kalan süreyi gösteren çizgi */
+@keyframes cycle-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
