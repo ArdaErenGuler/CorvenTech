@@ -37,7 +37,7 @@ Instagram görselleri ve onları üreten script'ler bu depoda değil, yan klasö
 | Bölüm | İçerik |
 | --- | --- |
 | Navbar | Logo, 8 bağlantı, "Bize Ulaşın" düğmesi; aktif bölüm noktayla işaretlenir, 1280px altında sağdan açılan çekmece |
-| Hero | Three.js 3D yörünge sahnesi (2D canvas yedekli), sola dayalı başlık, WhatsApp ve "Çalışmalarımıza Bak" düğmeleri |
+| Hero | Three.js 3D süzülen cihazlar sahnesi (2D canvas yedekli), sola dayalı başlık, WhatsApp ve "Çalışmalarımıza Bak" düğmeleri |
 | 01 Girişimlerimiz | Kendi ürünlerimiz: GülerDepo, dersmate, Sigorta Acentesi Paneli, SiteFlowTR; liste satırları ve detay penceresi |
 | 02 Referanslar | Müşteriler için yapılan siteler; ekran görüntülü kart ızgarası, fareyle hafif 3D eğilme |
 | 03 Sosyal Medya | Yönettiğimiz Instagram hesapları; kart ızgarası |
@@ -57,8 +57,9 @@ Bu yüzden bileşenler render sırasında `window`/`document` kullanmamalı; tar
 ## Hero 3D sahnesi
 
 - `src/components/hero/HeroBackdrop.jsx`: sayfa 2D `HeroCanvas` ile açılır; tarayıcı boşa çıkınca `heroScene.js` (Three.js) ayrı parça olarak yüklenir ve 3D sahne üstüne yumuşakça geçer.
-- `src/components/hero/heroScene.js`: ışık kıran cam küre (gökkuşağı yansımalı), içinde parlayan çekirdek, tel kafes, yörüngeler, iz bırakan düğümler ve toz; bloom ile ışıma. Açılışta kameraya yaklaşarak belirir, sayfa kaydıkça kamera çekirdeğe ilerler, fareyle eğilir. Yörüngelerin boyutu, eğimi ve hızı dosyanın başındaki `ORBITS` listesinde; ekran genişliğine göre yerleşim `resize()` içinde.
-- Tuval opak çizilir (bloom şeffaf zeminde güvenilir değil); zemin rengi `--color-ink`, alt kenar maskeyle sayfaya karışır.
+- `src/components/hero/heroScene.js`: havada süzülen cihazlar. Referans sitelerimizin ekran görüntüleri tarayıcı pencerelerinde, yanlarında örnek bir yönetim paneli ve Instagram profili açık bir telefon var. Metal çerçeveler ve parlak camlar stüdyo ışığını yansıtır. Cihazlar açılışta sırayla gelir, fareyle eğilir, sayfa kaydıkça yukarı kayar. Pencerelerde hangi referansların görüneceği `WINDOW_SITES`, cihazların yerleri `SLOTS`, ekran genişliğine göre yerleşim `resize()` içinde. Panel ve telefon ekranları canvas ile çizilir (`drawDashboard`, `drawPhone`).
+- Akıcılık için son işlem (bloom, alan derinliği) ve ışık kıran cam kullanılmaz; sahne tek geçişte çizilir. Kare süresi uzarsa çözünürlük kendiliğinden düşer.
+- Tuval opak çizilir; zemin rengi `--color-ink`, alt kenar maskeyle sayfaya karışır.
 - Hareket azaltma tercihi, veri tasarrufu modu, 2 çekirdekli cihazlar ve WebGL olmayan tarayıcılarda 2D sürüm kalır. Bölüm ekrandan çıkınca ya da sekme gizlenince animasyon durur.
 - **Windows'ta "Animasyon efektleri" kapalıysa** tarayıcı hareket azaltma bildirir ve 3D görünmez. Test için adrese `?3d=1` ekleyin (ör. `http://localhost:4173/?3d=1`).
 

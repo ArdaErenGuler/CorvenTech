@@ -1,60 +1,76 @@
 import {
   AdditiveBlending,
+  BackSide,
+  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
+  CanvasTexture,
   Color,
+  DoubleSide,
+  ExtrudeGeometry,
   Group,
-  HalfFloatType,
-  IcosahedronGeometry,
-  LineBasicMaterial,
-  LineLoop,
   Mesh,
   MeshBasicMaterial,
-  MeshPhysicalMaterial,
+  MeshStandardMaterial,
   NoToneMapping,
   PerspectiveCamera,
+  PlaneGeometry,
   PMREMGenerator,
   Points,
   PointsMaterial,
   Scene,
-  SphereGeometry,
-  Vector2,
+  Shape,
+  ShapeGeometry,
+  Sprite,
+  SpriteMaterial,
+  SRGBColorSpace,
   WebGLRenderer,
-  WebGLRenderTarget,
 } from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { company, references } from '../../data/site';
 
 /**
- * Hero'nun sinematik 3D sahnesi: ışığı kıran gökkuşağı yansımalı cam bir küre, içinde parlayan
- * CorvenTech çekirdeği, çevresinde her biri bir ürünü temsil eden yörüngeler ve iz bırakan düğümler.
- * Parlak noktalar bloom ile ışıldar; sahne açılışta kameraya yaklaşarak belirir, sayfa kaydıkça
- * kamera çekirdeğe doğru ilerler.
+ * Hero'nun 3D sahnesi: yaptığımız işler havada süzülen cihazlar olarak.
+ * Gerçek referans sitelerimizin ekran görüntüleri tarayıcı pencerelerinde, yanında örnek bir yönetim
+ * paneli ve Instagram profili açık bir telefon durur; "web sitesi, panel ve sosyal medya tek ekipten"
+ * cümlesinin kendisi. Cihazlar pahlı metal çerçeveli, camları stüdyo ışığını yansıtır.
+ *
+ * Akıcılık için hafif tutuldu: son işlem (bloom, alan derinliği) ve ışık kıran cam yok, sahne tek
+ * geçişte doğrudan çizilir. Kare süresi uzarsa çözünürlük kendiliğinden düşer.
  *
  * Yalnızca tarayıcıda, dinamik import ile yüklenir (Three.js ana pakete girmez).
  * mountHeroScene(canvas, host) sahneyi kurar ve temizleme fonksiyonu döner; WebGL yoksa hata fırlatır.
- *
- * Tuval opak çizilir (bloom şeffaf zeminde güvenilir değil); zemin rengi sayfanın `ink` rengidir,
- * alt kenar HeroBackdrop'taki maske ile sayfaya karışır.
  */
 
-const TAU = Math.PI * 2;
-
-/** a/b = yarı eksenler (dünya birimi), tilt/incline = derece, period = saniye. */
-const ORBITS = [
-  { a: 1.75, b: 1.5, tilt: -24, incline: 64, period: 18, phase: 0.12, dir: 1, accent: true },
-  { a: 2.3, b: 2.0, tilt: 27, incline: 72, period: 24, phase: 0.58, dir: -1, accent: false },
-  { a: 2.85, b: 2.45, tilt: -62, incline: 58, period: 30, phase: 0.33, dir: 1, accent: true },
-  { a: 3.4, b: 3.0, tilt: 9, incline: 76, period: 36, phase: 0.84, dir: 1, accent: false },
-];
-
-const TRAIL_LENGTH = 34; // düğümün arkasındaki iz noktası sayısı
-const TRAIL_STEP = 0.018; // iz noktaları arası açı (radyan)
-const INTRO_SECONDS = 2.4;
+const INTRO_SECONDS = 2.6;
 const CAMERA_Z = 11;
+
+/** Tarayıcı penceresi dokusu: üst çubuk + 1200×750 ekran görüntüsü. */
+const SHOT_W = 1200;
+const SHOT_H = 750;
+const BAR_H = 64;
+const WINDOW_W = 3.2;
+const WINDOW_H = (WINDOW_W * (SHOT_H + BAR_H)) / SHOT_W;
+
+/** Telefon dokusu ve boyutu. */
+const PHONE_TEX_W = 600;
+const PHONE_TEX_H = 1240;
+const PHONE_W = 1.05;
+const PHONE_H = (PHONE_W * PHONE_TEX_H) / PHONE_TEX_W;
+
+/** Pencerelerde gösterilecek referanslar (sırasıyla: öndeki, ortadaki, en arkadaki). */
+const WINDOW_SITES = ['kirik-zeytin', 'alora-dreams-garden', 'atilgan-rent-a-car'];
+
+/**
+ * Cihazların grup içindeki yerleri (dünya birimi). `float` süzülme genliği, `phase` süzülme fazı,
+ * `delay` açılıştaki gecikme, `dim` uzaktaki cihazı karartma oranıdır (derinlik hissi).
+ */
+const SLOTS = {
+  panel: { pos: [-1.05, 1.0, -1.7], rot: [0, 0.06, 0], float: 0.06, phase: 0.4, delay: 0, dim: 0.82 },
+  back: { pos: [2.1, 1.85, -3.6], rot: [0, 0.1, 0], float: 0.05, phase: 2.1, delay: 0.1, dim: 0.55 },
+  mid: { pos: [1.0, 0.5, -0.65], rot: [0, -0.04, 0], float: 0.07, phase: 1.3, delay: 0.18, dim: 0.9 },
+  front: { pos: [-0.25, -0.62, 0.45], rot: [0, 0, 0], float: 0.05, phase: 3.0, delay: 0.3, dim: 1 },
+  phone: { pos: [1.95, -0.7, 1.35], rot: [0, -0.12, 0.02], float: 0.08, phase: 4.2, delay: 0.42, dim: 1 },
+};
 
 const easeOutCubic = (t) => 1 - (1 - t) ** 3;
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
@@ -64,35 +80,462 @@ function cssColor(name, fallback) {
   return new Color(/^#[0-9a-f]{6}$/i.test(value) ? value : fallback);
 }
 
-/** Küresel kabukta rastgele noktalar (toz bulutu). */
-function shellPoints(count, minR, maxR) {
-  const out = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    const r = minR + Math.random() * (maxR - minR);
-    const theta = Math.random() * TAU;
-    const phi = Math.acos(2 * Math.random() - 1);
-    out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-    out[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-    out[i * 3 + 2] = r * Math.cos(phi);
+function roundedRectShape(w, h, r) {
+  const x = -w / 2;
+  const y = -h / 2;
+  const s = new Shape();
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y);
+  s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h);
+  s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r);
+  s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+
+/** Köşeleri yuvarlatılmış ekran yüzeyi; UV'ler dokuyu tam kaplayacak şekilde 0–1 aralığına çekilir. */
+function screenGeometry(w, h, r) {
+  const geometry = new ShapeGeometry(roundedRectShape(w, h, r), 8);
+  const pos = geometry.attributes.position;
+  const uv = geometry.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / w + 0.5, pos.getY(i) / h + 0.5);
+  return geometry;
+}
+
+/** Ekranın arkasındaki pahlı metal gövde; ön yüzü ekranın hemen arkasında biter. */
+function bodyGeometry(w, h, r, border) {
+  const depth = 0.05;
+  const bevel = 0.022;
+  const geometry = new ExtrudeGeometry(roundedRectShape(w + border * 2, h + border * 2, r + border), {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 4,
+    curveSegments: 10,
+  });
+  geometry.translate(0, 0, -(depth + bevel) - 0.004);
+  return geometry;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function loadImage(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+const FONT = "Manrope, 'Segoe UI', system-ui, sans-serif";
+
+/** Pencerenin üst çubuğu: üç nokta ve ortada adres kutusu. */
+function drawBrowserBar(ctx, label) {
+  ctx.fillStyle = '#1b1730';
+  ctx.fillRect(0, 0, SHOT_W, BAR_H);
+  ['#ff5f57', '#febc2e', '#28c840'].forEach((color, i) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(36 + i * 28, BAR_H / 2, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  roundRect(ctx, 190, 14, SHOT_W - 380, BAR_H - 28, 10);
+  ctx.fillStyle = '#0f0c1c';
+  ctx.fill();
+  ctx.fillStyle = '#cfc8e6';
+  ctx.font = `600 22px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, SHOT_W / 2, BAR_H / 2 + 1);
+}
+
+/** Referans sitesi penceresi: görüntü gelene kadar koyu zemin. */
+function drawSiteWindow(ctx, domain, img) {
+  drawBrowserBar(ctx, domain);
+  if (img) ctx.drawImage(img, 0, BAR_H, SHOT_W, SHOT_H);
+  else {
+    ctx.fillStyle = '#161226';
+    ctx.fillRect(0, BAR_H, SHOT_W, SHOT_H);
   }
-  return out;
+}
+
+/** Örnek yönetim paneli: kenar menü, gösterge kartları, alan grafiği, halka grafik, tablo. */
+function drawDashboard(ctx, accent, accentLight) {
+  drawBrowserBar(ctx, 'Yönetim Paneli');
+  const top = BAR_H;
+  ctx.fillStyle = '#100d1d';
+  ctx.fillRect(0, top, SHOT_W, SHOT_H);
+
+  const skel = (x, y, w, h, color = 'rgba(255,255,255,0.14)') => {
+    roundRect(ctx, x, y, w, h, h / 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+  const card = (x, y, w, h) => {
+    roundRect(ctx, x, y, w, h, 14);
+    ctx.fillStyle = '#1a162b';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  };
+
+  // Kenar menü
+  ctx.fillStyle = '#151127';
+  ctx.fillRect(0, top, 220, SHOT_H);
+  const logo = ctx.createLinearGradient(28, top + 28, 64, top + 64);
+  logo.addColorStop(0, '#6330cc');
+  logo.addColorStop(1, '#a06cff');
+  roundRect(ctx, 28, top + 28, 36, 36, 9);
+  ctx.fillStyle = logo;
+  ctx.fill();
+  skel(76, top + 39, 100, 14, 'rgba(255,255,255,0.5)');
+  for (let i = 0; i < 7; i++) {
+    const y = top + 110 + i * 56;
+    if (i === 0) {
+      roundRect(ctx, 16, y - 14, 188, 46, 10);
+      ctx.fillStyle = 'rgba(124,58,237,0.28)';
+      ctx.fill();
+    }
+    roundRect(ctx, 32, y, 18, 18, 5);
+    ctx.fillStyle = i === 0 ? accentLight : 'rgba(255,255,255,0.28)';
+    ctx.fill();
+    skel(64, y + 3, [92, 76, 104, 68, 88, 96, 72][i], 12, i === 0 ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.2)');
+  }
+
+  // Başlık
+  skel(252, top + 30, 240, 20, 'rgba(255,255,255,0.8)');
+  skel(252, top + 62, 170, 12);
+  roundRect(ctx, 1040, top + 28, 130, 42, 10);
+  ctx.fillStyle = accent;
+  ctx.fill();
+  skel(1066, top + 43, 78, 12, 'rgba(255,255,255,0.85)');
+
+  // Gösterge kartları
+  [
+    ['1.284', '+12%'],
+    ['%38', '+4%'],
+    ['312', '+21%'],
+    ['4,9', '+0,2'],
+  ].forEach(([value, trend], i) => {
+    const x = 252 + i * 232;
+    const y = top + 100;
+    card(x, y, 212, 118);
+    skel(x + 20, y + 22, 90, 11);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = `800 40px ${FONT}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(value, x + 20, y + 88);
+    roundRect(ctx, x + 136, y + 62, 58, 28, 8);
+    ctx.fillStyle = 'rgba(40,200,120,0.16)';
+    ctx.fill();
+    ctx.fillStyle = '#4ade80';
+    ctx.font = `700 16px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(trend, x + 165, y + 82);
+  });
+
+  // Alan grafiği
+  const gx = 252;
+  const gy = top + 240;
+  const gw = 600;
+  const gh = 300;
+  card(gx, gy, gw, gh);
+  skel(gx + 22, gy + 22, 140, 13, 'rgba(255,255,255,0.55)');
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 4; i++) {
+    const y = gy + 80 + i * 52;
+    ctx.beginPath();
+    ctx.moveTo(gx + 22, y);
+    ctx.lineTo(gx + gw - 22, y);
+    ctx.stroke();
+  }
+  const values = [0.32, 0.45, 0.38, 0.58, 0.52, 0.7, 0.62, 0.8, 0.74, 0.92];
+  const px = (i) => gx + 22 + (i / (values.length - 1)) * (gw - 44);
+  const py = (v) => gy + gh - 30 - v * (gh - 130);
+  const curve = () => {
+    ctx.moveTo(px(0), py(values[0]));
+    for (let i = 1; i < values.length; i++) {
+      const cx = (px(i - 1) + px(i)) / 2;
+      ctx.bezierCurveTo(cx, py(values[i - 1]), cx, py(values[i]), px(i), py(values[i]));
+    }
+  };
+  const area = ctx.createLinearGradient(0, gy + 80, 0, gy + gh - 30);
+  area.addColorStop(0, 'rgba(160,108,255,0.45)');
+  area.addColorStop(1, 'rgba(160,108,255,0)');
+  ctx.beginPath();
+  curve();
+  ctx.lineTo(px(values.length - 1), gy + gh - 30);
+  ctx.lineTo(px(0), gy + gh - 30);
+  ctx.closePath();
+  ctx.fillStyle = area;
+  ctx.fill();
+  ctx.beginPath();
+  curve();
+  ctx.strokeStyle = accentLight;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(px(7), py(values[7]), 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Halka grafik
+  const dx = 872;
+  card(dx, gy, 298, gh);
+  skel(dx + 22, gy + 22, 110, 13, 'rgba(255,255,255,0.55)');
+  const cx = dx + 149;
+  const cy = gy + 165;
+  let start = -Math.PI / 2;
+  ctx.lineWidth = 26;
+  [
+    [0.46, accentLight],
+    [0.27, accent],
+    [0.17, '#ff8ae2'],
+    [0.1, 'rgba(255,255,255,0.18)'],
+  ].forEach(([share, color]) => {
+    const end = start + share * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 84, start + 0.03, end - 0.03);
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    start = end;
+  });
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = `800 34px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('%46', cx, cy);
+
+  // Tablo
+  const ty = gy + gh + 20;
+  card(252, ty, 918, SHOT_H - (ty - top) - 22);
+  for (let i = 0; i < 3; i++) {
+    const y = ty + 30 + i * 46;
+    ctx.fillStyle = ['#a06cff', '#ff8ae2', '#7c3aed'][i];
+    ctx.beginPath();
+    ctx.arc(286, y + 7, 13, 0, Math.PI * 2);
+    ctx.fill();
+    skel(314, y + 1, [180, 140, 200][i], 12, 'rgba(255,255,255,0.45)');
+    skel(600, y + 1, 120, 12);
+    skel(820, y + 1, 90, 12);
+    roundRect(ctx, 1040, y - 6, 104, 26, 8);
+    ctx.fillStyle = i === 1 ? 'rgba(254,188,46,0.16)' : 'rgba(40,200,120,0.16)';
+    ctx.fill();
+  }
+}
+
+/** Telefon: Instagram benzeri profil; ızgara karelerinde referans sitelerinden kesitler. */
+function drawPhone(ctx, images, accent, accentLight) {
+  const W = PHONE_TEX_W;
+  const H = PHONE_TEX_H;
+  ctx.fillStyle = '#0d0b17';
+  ctx.fillRect(0, 0, W, H);
+
+  // Durum çubuğu ve kamera adası
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = `700 24px ${FONT}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('9:41', 52, 44);
+  roundRect(ctx, W / 2 - 74, 22, 148, 44, 22);
+  ctx.fillStyle = '#000';
+  ctx.fill();
+  roundRect(ctx, W - 96, 34, 44, 20, 5);
+  ctx.strokeStyle = '#f8fafc';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  roundRect(ctx, W - 92, 38, 30, 12, 3);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fill();
+
+  // Kullanıcı adı
+  ctx.font = `800 30px ${FONT}`;
+  ctx.fillText(company.instagram.handle.replace(/^@/, ''), 36, 118);
+
+  // Profil fotoğrafı (hikâye halkası)
+  const ring = ctx.createLinearGradient(40, 160, 180, 300);
+  ring.addColorStop(0, '#ff8ae2');
+  ring.addColorStop(0.5, accentLight);
+  ring.addColorStop(1, accent);
+  ctx.beginPath();
+  ctx.arc(108, 232, 70, 0, Math.PI * 2);
+  ctx.fillStyle = ring;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(108, 232, 63, 0, Math.PI * 2);
+  ctx.fillStyle = '#0d0b17';
+  ctx.fill();
+  const avatar = ctx.createLinearGradient(50, 175, 165, 290);
+  avatar.addColorStop(0, '#2a1160');
+  avatar.addColorStop(1, '#8f5cf7');
+  ctx.beginPath();
+  ctx.arc(108, 232, 58, 0, Math.PI * 2);
+  ctx.fillStyle = avatar;
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `800 50px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.fillText('C', 108, 234);
+
+  // Sayılar
+  [
+    ['148', 280],
+    ['2,4B', 400],
+    ['96', 515],
+  ].forEach(([value, x]) => {
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = `800 32px ${FONT}`;
+    ctx.fillText(value, x, 214);
+    roundRect(ctx, x - 40, 244, 80, 12, 6);
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.fill();
+  });
+
+  // Biyografi ve düğmeler
+  [
+    [330, 230, 'rgba(255,255,255,0.7)'],
+    [358, 380, 'rgba(255,255,255,0.25)'],
+    [382, 300, 'rgba(255,255,255,0.25)'],
+  ].forEach(([y, w, color]) => {
+    roundRect(ctx, 36, y, w, 13, 6.5);
+    ctx.fillStyle = color;
+    ctx.fill();
+  });
+  roundRect(ctx, 36, 418, 256, 50, 12);
+  ctx.fillStyle = accent;
+  ctx.fill();
+  roundRect(ctx, 306, 418, 256, 50, 12);
+  ctx.fillStyle = '#211c36';
+  ctx.fill();
+
+  // Gönderi ızgarası
+  const gap = 4;
+  const size = (W - gap * 2) / 3;
+  const top = 500;
+  for (let k = 0; k < 12; k++) {
+    const x = (k % 3) * (size + gap);
+    const y = top + Math.floor(k / 3) * (size + gap);
+    if (y > H) break;
+    const img = images.length ? images[k % images.length] : null;
+    if (img) {
+      const side = SHOT_H * 0.62;
+      const sx = (((k * 211) % 100) / 100) * (SHOT_W - side);
+      const sy = (((k * 37) % 100) / 100) * (SHOT_H - side);
+      ctx.drawImage(img, sx, sy, side, side, x, y, size, size);
+    } else {
+      const g = ctx.createLinearGradient(x, y, x + size, y + size);
+      g.addColorStop(0, '#211c36');
+      g.addColorStop(1, '#2a1160');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, size, size);
+    }
+  }
+}
+
+/** Yansımalar için stüdyo: koyu oda, üstte büyük beyaz softbox, yanlarda mor ve pembe ışık panelleri. */
+function makeStudio() {
+  const studio = new Scene();
+  const geometries = [];
+  const materials = [];
+  const add = (geometry, material, setup) => {
+    geometries.push(geometry);
+    materials.push(material);
+    const mesh = new Mesh(geometry, material);
+    setup?.(mesh);
+    studio.add(mesh);
+  };
+
+  add(new BoxGeometry(24, 24, 24), new MeshBasicMaterial({ color: new Color('#07060d'), side: BackSide }));
+  const panel = (w, h, color, intensity, x, y, z) =>
+    add(
+      new PlaneGeometry(w, h),
+      new MeshBasicMaterial({ color: new Color(color).multiplyScalar(intensity), side: DoubleSide }),
+      (mesh) => {
+        mesh.position.set(x, y, z);
+        mesh.lookAt(0, 0, 0);
+      },
+    );
+  panel(14, 3.2, '#ffffff', 3, 0, 9, 2); // üst softbox
+  panel(4, 6, '#ffffff', 1.6, -7, 3, 9); // ön-sol ana ışık (camlarda çapraz parlama)
+  panel(2.6, 12, '#a06cff', 3, -9, 0, 3); // sol mor şerit
+  panel(2.6, 10, '#ff6fd8', 1.6, 9, -1, -3); // sağ-arka pembe kenar ışığı
+  panel(12, 2, '#7c3aed', 2, 0, -8, 5); // alttan mor yansıma
+
+  return {
+    studio,
+    dispose() {
+      geometries.forEach((g) => g.dispose());
+      materials.forEach((m) => m.dispose());
+    },
+  };
+}
+
+/** Arka ışıma: ortası koyu mor, kenarlara doğru sayfanın zemin rengine iner. */
+function makeGlowTexture(ink) {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, '#2c1763');
+  g.addColorStop(0.22, '#1c1040');
+  g.addColorStop(0.48, '#120d24');
+  g.addColorStop(0.72, ink);
+  g.addColorStop(1, ink);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+/** Yumuşak kenarlı daire (odak dışı ışık lekeleri ve ekran ışığı için). */
+function makeDiscTexture() {
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, 'rgba(255,255,255,0.9)');
+  g.addColorStop(0.5, 'rgba(255,255,255,0.5)');
+  g.addColorStop(0.8, 'rgba(255,255,255,0.1)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  return new CanvasTexture(canvas);
 }
 
 export function mountHeroScene(canvas, host) {
-  const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  // Renkler sayfadaki CSS renkleriyle birebir kalsın: ton eşleme yok, parlama bloom'dan gelir.
+  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  // Ekran görüntüleri kendi renkleriyle görünsün: ton eşleme yok.
   renderer.toneMapping = NoToneMapping;
 
+  const inkHex = getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim() || '#0d0b17';
   const ink = cssColor('--color-ink', '#0d0b17');
   const accent = cssColor('--color-accent', '#7c3aed');
   const accentLight = cssColor('--color-accent-light', '#a06cff');
   const white = new Color('#ffffff');
-  // Temizleme rengi bu hatta (RenderPass → OutputPass) iki kez sRGB'ye çevrilir; bir kez daha
-  // doğrusala indirilerek sayfanın zemin rengiyle birebir eşleşmesi sağlanır.
-  renderer.setClearColor(ink.clone().convertSRGBToLinear(), 1);
+  renderer.setClearColor(ink, 1);
 
   const scene = new Scene();
-  const camera = new PerspectiveCamera(36, 1, 0.1, 100);
+  const camera = new PerspectiveCamera(34, 1, 0.1, 100);
   camera.position.set(0, 0, CAMERA_Z);
 
   const disposables = [];
@@ -100,198 +543,212 @@ export function mountHeroScene(canvas, host) {
     disposables.push(item);
     return item;
   };
+  let disposed = false;
 
-  // Cam kürenin yansımaları için yumuşak stüdyo ortamı (yalnızca yansıma; arka plan görünmez).
+  // --- Stüdyo yansımaları (bir kez hesaplanır)
   const pmrem = new PMREMGenerator(renderer);
-  const envTexture = track(pmrem.fromScene(new RoomEnvironment(), 0.04).texture);
+  const { studio, dispose: disposeStudio } = makeStudio();
+  scene.environment = track(pmrem.fromScene(studio, 0.03).texture);
+  disposeStudio();
   pmrem.dispose();
-  scene.environment = envTexture;
 
-  // Kamera hareketinden ayrı: sistem fareyle eğilir, sahne yerleşimi `rig` ile yapılır.
+  // Yerleşim `rig` ile, fare eğimi ve kaydırma `stack` ile yapılır.
   const rig = new Group();
-  const system = new Group();
-  rig.add(system);
   scene.add(rig);
 
-  // --- Çekirdek: parlayan iç küre + ışığı kıran cam kabuk + dönen tel kafes
-  const core = new Group();
+  const backdrop = new Mesh(
+    track(new PlaneGeometry(46, 46)),
+    track(new MeshBasicMaterial({ map: track(makeGlowTexture(inkHex)), depthWrite: false })),
+  );
+  backdrop.position.z = -9;
+  rig.add(backdrop);
 
-  const innerMaterial = track(new MeshBasicMaterial({ color: accentLight.clone().multiplyScalar(2.2) }));
-  const inner = new Mesh(track(new SphereGeometry(0.34, 32, 32)), innerMaterial);
+  const stack = new Group();
+  rig.add(stack);
 
-  const glass = new Mesh(
-    track(new IcosahedronGeometry(1.0, 12)),
-    track(
-      new MeshPhysicalMaterial({
-        color: white,
-        metalness: 0,
-        roughness: 0.06,
-        transmission: 1,
-        thickness: 1.4,
-        ior: 1.42,
-        iridescence: 1,
-        iridescenceIOR: 1.3,
-        iridescenceThicknessMinimum: 120,
-        iridescenceThicknessMaximum: 720,
-        attenuationColor: accentLight,
-        attenuationDistance: 2.2,
-        clearcoat: 1,
-        clearcoatRoughness: 0.08,
-        envMapIntensity: 1.35,
-      }),
-    ),
+  // --- Ortak geometri ve malzemeler
+  const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  const windowScreen = track(screenGeometry(WINDOW_W, WINDOW_H, 0.07));
+  const windowBody = track(bodyGeometry(WINDOW_W, WINDOW_H, 0.07, 0.035));
+  const phoneScreen = track(screenGeometry(PHONE_W, PHONE_H, 0.13));
+  const phoneBody = track(bodyGeometry(PHONE_W, PHONE_H, 0.13, 0.05));
+  const bodyMaterial = track(
+    new MeshStandardMaterial({ color: new Color('#4a4364'), metalness: 1, roughness: 0.28, envMapIntensity: 1.3 }),
+  );
+  const glowTexture = track(makeDiscTexture());
+  const spillMaterial = track(
+    new SpriteMaterial({
+      map: glowTexture,
+      color: accent,
+      transparent: true,
+      opacity: 0.3,
+      blending: AdditiveBlending,
+      depthWrite: false,
+    }),
   );
 
-  const lattice = new Mesh(
-    track(new IcosahedronGeometry(1.32, 1)),
+  /** Ekran: görüntü kendi ışığıyla (emissive) görünür, üstündeki parlak cam stüdyoyu yansıtır. */
+  function makeScreenMaterial(texture, dim) {
+    return track(
+      new MeshStandardMaterial({
+        color: new Color('#000000'),
+        emissive: white.clone().multiplyScalar(dim),
+        emissiveMap: texture,
+        metalness: 0.15,
+        roughness: 0.12,
+        envMapIntensity: 0.5,
+      }),
+    );
+  }
+
+  function makeTexture(width, heightPx) {
+    const surface = document.createElement('canvas');
+    surface.width = width;
+    surface.height = heightPx;
+    const texture = track(new CanvasTexture(surface));
+    texture.colorSpace = SRGBColorSpace;
+    texture.anisotropy = anisotropy;
+    return { ctx: surface.getContext('2d'), texture };
+  }
+
+  const devices = [];
+  function addDevice(slotName, screenGeom, bodyGeom, texture, spillScale) {
+    const slot = SLOTS[slotName];
+    const device = new Group();
+    device.add(new Mesh(bodyGeom, bodyMaterial));
+    device.add(new Mesh(screenGeom, makeScreenMaterial(texture, slot.dim)));
+    const spill = new Sprite(spillMaterial);
+    spill.scale.set(spillScale[0], spillScale[1], 1);
+    spill.position.z = -0.4;
+    device.add(spill);
+    stack.add(device);
+    devices.push({ device, slot });
+  }
+
+  const accentCss = `#${accent.getHexString()}`;
+  const accentLightCss = `#${accentLight.getHexString()}`;
+
+  // Yönetim paneli
+  const panelTex = makeTexture(SHOT_W, SHOT_H + BAR_H);
+  const paintPanel = () => {
+    drawDashboard(panelTex.ctx, accentCss, accentLightCss);
+    panelTex.texture.needsUpdate = true;
+  };
+  paintPanel();
+  addDevice('panel', windowScreen, windowBody, panelTex.texture, [6, 4.2]);
+
+  // Referans pencereleri
+  const siteList = WINDOW_SITES.map((id) => references.find((r) => r.id === id)).filter((r) => r?.image);
+  const windows = siteList.map((site, i) => {
+    const tex = makeTexture(SHOT_W, SHOT_H + BAR_H);
+    drawSiteWindow(tex.ctx, site.domain, null);
+    tex.texture.needsUpdate = true;
+    addDevice(['front', 'mid', 'back'][i], windowScreen, windowBody, tex.texture, [6, 4.2]);
+    return { site, tex };
+  });
+
+  // Telefon
+  const phoneTex = makeTexture(PHONE_TEX_W, PHONE_TEX_H);
+  const paintPhone = (images) => {
+    drawPhone(phoneTex.ctx, images, accentCss, accentLightCss);
+    phoneTex.texture.needsUpdate = true;
+  };
+  paintPhone([]);
+  addDevice('phone', phoneScreen, phoneBody, phoneTex.texture, [2.6, 4]);
+
+  // Görseller ve yazı tipi gelince dokular yeniden çizilir.
+  const allImages = references.filter((r) => r.image);
+  Promise.all([document.fonts?.ready, ...allImages.map((r) => loadImage(r.image))]).then(([, ...imgs]) => {
+    if (disposed) return;
+    const byId = new Map(allImages.map((r, i) => [r.id, imgs[i]]));
+    windows.forEach(({ site, tex }) => {
+      drawSiteWindow(tex.ctx, site.domain, byId.get(site.id));
+      tex.texture.needsUpdate = true;
+    });
+    paintPanel();
+    paintPhone(imgs.filter(Boolean));
+    if (frameId === null) render();
+  });
+
+  // --- Odak dışı ışık lekeleri (derinlik hissi)
+  const bokehMaterials = [accentLight, accent, white, new Color('#ff8ae2')].map((color, i) =>
     track(
-      new MeshBasicMaterial({
-        color: accentLight,
-        wireframe: true,
+      new SpriteMaterial({
+        map: glowTexture,
+        color,
         transparent: true,
-        opacity: 0.22,
+        opacity: [0.2, 0.26, 0.1, 0.13][i],
+        blending: AdditiveBlending,
         depthWrite: false,
       }),
     ),
   );
+  const bokeh = [];
+  for (let i = 0; i < 22; i++) {
+    const sprite = new Sprite(bokehMaterials[i % bokehMaterials.length]);
+    const near = i % 3 === 0;
+    sprite.scale.setScalar(near ? 0.5 + Math.random() * 0.8 : 0.1 + Math.random() * 0.3);
+    const base = {
+      x: (Math.random() - 0.5) * (near ? 9 : 13),
+      y: (Math.random() - 0.5) * (near ? 6 : 8),
+      z: near ? 3 + Math.random() * 2.5 : -6 + Math.random() * 4,
+      speed: 0.08 + Math.random() * 0.16,
+      phase: Math.random() * Math.PI * 2,
+    };
+    sprite.position.set(base.x, base.y, base.z);
+    rig.add(sprite);
+    bokeh.push({ sprite, base });
+  }
 
-  core.add(inner, glass, lattice);
-  system.add(core);
-
-  // --- Yörüngeler, düğümler ve izler
-  const nodeGeometry = track(new SphereGeometry(0.055, 16, 16));
-  // 1'in üstündeki renk değerleri bloom eşiğini aşar: düğümler ışıldar.
-  const nodeMaterial = track(new MeshBasicMaterial({ color: white.clone().multiplyScalar(3) }));
-  const trailMaterial = track(
-    new PointsMaterial({
-      size: 0.06,
-      vertexColors: true,
-      transparent: true,
-      blending: AdditiveBlending,
-      depthWrite: false,
-      sizeAttenuation: true,
-    }),
+  // --- Toz
+  const dustPositions = new Float32Array(300 * 3);
+  for (let i = 0; i < 300; i++) {
+    dustPositions[i * 3] = (Math.random() - 0.5) * 20;
+    dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 13;
+    dustPositions[i * 3 + 2] = -4 + Math.random() * 7;
+  }
+  const dustGeometry = track(new BufferGeometry());
+  dustGeometry.setAttribute('position', new BufferAttribute(dustPositions, 3));
+  const dust = new Points(
+    dustGeometry,
+    track(new PointsMaterial({ size: 0.02, color: white, transparent: true, opacity: 0.35, depthWrite: false })),
   );
-
-  const orbits = ORBITS.map((orbit) => {
-    const plane = new Group();
-    plane.rotation.set((orbit.incline * Math.PI) / 180, 0, (orbit.tilt * Math.PI) / 180);
-    system.add(plane);
-
-    const segments = 200;
-    const ring = new Float32Array(segments * 3);
-    for (let i = 0; i < segments; i++) {
-      const t = (i / segments) * TAU;
-      ring[i * 3] = orbit.a * Math.cos(t);
-      ring[i * 3 + 1] = orbit.b * Math.sin(t);
-    }
-    const ringGeometry = track(new BufferGeometry());
-    ringGeometry.setAttribute('position', new BufferAttribute(ring, 3));
-    plane.add(
-      new LineLoop(
-        ringGeometry,
-        track(
-          new LineBasicMaterial({
-            color: orbit.accent ? accentLight : white,
-            transparent: true,
-            opacity: orbit.accent ? 0.38 : 0.18,
-            depthWrite: false,
-          }),
-        ),
-      ),
-    );
-
-    const node = new Mesh(nodeGeometry, nodeMaterial);
-    plane.add(node);
-
-    // İz: eklemeli karışımda renk koyulaştıkça saydamlaşır; baş tarafı bloom'a girecek kadar parlak.
-    const trailPositions = new Float32Array(TRAIL_LENGTH * 3);
-    const trailColors = new Float32Array(TRAIL_LENGTH * 3);
-    for (let i = 0; i < TRAIL_LENGTH; i++) {
-      const fade = (1 - i / TRAIL_LENGTH) ** 1.8 * 1.6;
-      trailColors[i * 3] = accentLight.r * fade;
-      trailColors[i * 3 + 1] = accentLight.g * fade;
-      trailColors[i * 3 + 2] = accentLight.b * fade;
-    }
-    const trailGeometry = track(new BufferGeometry());
-    trailGeometry.setAttribute('position', new BufferAttribute(trailPositions, 3));
-    trailGeometry.setAttribute('color', new BufferAttribute(trailColors, 3));
-    plane.add(new Points(trailGeometry, trailMaterial));
-
-    return { orbit, node, trailPositions, trailGeometry };
-  });
-
-  // --- Toz: ince beyaz katman + seyrek, iri mor katman (derinlik hissi)
-  const dust = new Group();
-  const fineGeometry = track(new BufferGeometry());
-  fineGeometry.setAttribute('position', new BufferAttribute(shellPoints(700, 3.8, 11), 3));
-  dust.add(
-    new Points(
-      fineGeometry,
-      track(
-        new PointsMaterial({ size: 0.028, color: white, transparent: true, opacity: 0.45, depthWrite: false }),
-      ),
-    ),
-  );
-  const glowGeometry = track(new BufferGeometry());
-  glowGeometry.setAttribute('position', new BufferAttribute(shellPoints(90, 4.5, 9), 3));
-  dust.add(
-    new Points(
-      glowGeometry,
-      track(
-        new PointsMaterial({
-          size: 0.07,
-          color: accent.clone().multiplyScalar(1.6),
-          transparent: true,
-          opacity: 0.8,
-          blending: AdditiveBlending,
-          depthWrite: false,
-        }),
-      ),
-    ),
-  );
-  system.add(dust);
-
-  // --- Son işlem: MSAA'lı HDR hedef → sahne → bloom → çıktı (sRGB)
-  const target = track(new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }));
-  const composer = new EffectComposer(renderer, target);
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.85, 0.55, 0.92);
-  composer.addPass(bloom);
-  composer.addPass(new OutputPass());
+  scene.add(dust);
 
   // --- Boyutlandırma ve yerleşim
   let width = 0;
   let height = 0;
-  let narrow = false;
-  const layout = { x: 0, y: 0, scale: 1, look: 0.35 };
+  let maxDpr = 1;
+  let dpr = 1;
+  const layout = { x: 0, y: 0, scale: 1, look: 0.3 };
+
+  function applySize() {
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(width, height, false);
+  }
 
   function resize() {
     width = host.clientWidth;
     height = host.clientHeight;
     if (!width || !height) return;
-    narrow = width < 768;
-    const dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.25 : 1.75);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(width, height, false);
-    composer.setPixelRatio(dpr);
-    composer.setSize(width, height);
-    // Bloom yarı çözünürlükte: görüntü farkı yok, maliyet dörtte bir.
-    bloom.resolution.set(Math.round(width / 2), Math.round(height / 2));
+    const narrow = width < 768;
+    maxDpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.25 : 1.5);
+    dpr = Math.min(dpr, maxDpr) || maxDpr;
+    if (dpr < 1) dpr = Math.min(1, maxDpr);
+    applySize();
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
 
     const halfHeight = Math.tan((camera.fov * Math.PI) / 360) * CAMERA_Z;
     const halfWidth = halfHeight * camera.aspect;
-    // Geniş ekranda çekirdek başlığın sağında. Başlığın neredeyse tüm genişliği kapladığı orta ve dar
-    // ekranlarda sistem, paragraf ve düğmelerin sağ altındaki boş alana iner.
-    // (Geniş ekranda kamera sisteme hafifçe döner; görünen kayma buradaki değerin yaklaşık üçte ikisidir.)
+    // Geniş ekranda cihazlar başlığın sağında. Başlığın neredeyse tüm genişliği kapladığı orta ve dar
+    // ekranlarda paragraf ve düğmelerin altındaki boş alana iner.
     if (narrow) {
-      Object.assign(layout, { x: halfWidth * 0.72, y: -halfHeight * 0.8, scale: halfWidth / 4.2, look: 0 });
+      Object.assign(layout, { x: halfWidth * 0.16, y: -halfHeight * 0.9, scale: halfWidth / 4, look: 0 });
     } else if (width < 1200) {
-      Object.assign(layout, { x: halfWidth * 0.66, y: -halfHeight * 0.45, scale: halfHeight / 4.8, look: 0 });
+      Object.assign(layout, { x: halfWidth * 0.6, y: -halfHeight * 0.6, scale: halfHeight / 6.4, look: 0 });
     } else {
-      Object.assign(layout, { x: halfWidth * 0.74, y: 0, scale: Math.min(1.1, halfHeight / 3.5), look: 0.35 });
+      Object.assign(layout, { x: halfWidth * 0.74, y: -0.15, scale: Math.min(0.88, halfHeight / 4.4), look: 0.3 });
     }
   }
 
@@ -307,54 +764,77 @@ export function mountHeroScene(canvas, host) {
   let scroll = 0;
 
   function update(seconds) {
-    const intro = easeOutCubic(clamp01(seconds / INTRO_SECONDS));
-
-    // Kaydırma: hero ekrandan çıkarken kamera çekirdeğe yaklaşır, sistem hafifçe yukarı döner.
     const target01 = clamp01(window.scrollY / Math.max(1, height));
     scroll += (target01 - scroll) * 0.08;
 
-    rig.position.set(layout.x, layout.y + scroll * 0.6, 0);
-    rig.scale.setScalar(layout.scale * (0.72 + 0.28 * intro));
-    camera.position.z = CAMERA_Z + (1 - intro) * 4 - scroll * 3.2;
+    rig.position.set(layout.x, layout.y + scroll * 0.8, 0);
+    rig.scale.setScalar(layout.scale);
+    camera.position.z = CAMERA_Z - scroll * 2;
     camera.lookAt(rig.position.x * layout.look, rig.position.y * layout.look, 0);
 
-    inner.scale.setScalar(1 + Math.sin(seconds * 1.7) * 0.06);
-    innerMaterial.color.copy(accentLight).multiplyScalar(2.2 + (1 - intro) * 3);
-    glass.rotation.y = seconds * 0.12;
-    glass.rotation.x = seconds * 0.07;
-    lattice.rotation.y = -seconds * 0.18;
-    lattice.rotation.z = seconds * 0.06;
-    dust.rotation.y = seconds * 0.012;
+    tilt.x += (pointer.y * 0.12 - tilt.x) * 0.045;
+    tilt.y += (pointer.x * 0.22 - tilt.y) * 0.045;
+    // Grup bütün olarak sola (başlığa) döner, üst kenarı hafifçe geriye yatar.
+    stack.rotation.set(
+      0.1 + Math.sin(seconds * 0.21) * 0.035 + tilt.x + scroll * 0.25,
+      -0.36 + Math.sin(seconds * 0.27) * 0.07 + tilt.y,
+      0.02,
+    );
 
-    for (const { orbit, node, trailPositions, trailGeometry } of orbits) {
-      const phi = (orbit.phase + (orbit.dir * seconds) / orbit.period) * TAU;
-      node.position.set(orbit.a * Math.cos(phi), orbit.b * Math.sin(phi), 0);
-      for (let i = 0; i < TRAIL_LENGTH; i++) {
-        const p = phi - orbit.dir * (i + 1) * TRAIL_STEP;
-        trailPositions[i * 3] = orbit.a * Math.cos(p);
-        trailPositions[i * 3 + 1] = orbit.b * Math.sin(p);
-      }
-      trailGeometry.attributes.position.needsUpdate = true;
+    // Cihazlar sırayla, arkadan öne süzülerek gelir; sonra her biri kendi ritmiyle hafifçe yüzer.
+    for (const { device, slot } of devices) {
+      const t = easeOutCubic(clamp01((seconds - slot.delay) / (INTRO_SECONDS - 0.5)));
+      const bob = Math.sin(seconds * 0.55 + slot.phase);
+      device.position.set(slot.pos[0], slot.pos[1] + bob * slot.float - (1 - t) * 1.2, slot.pos[2] - (1 - t) * 5);
+      device.rotation.set(
+        slot.rot[0] + Math.sin(seconds * 0.4 + slot.phase) * 0.025 + (1 - t) * 0.5,
+        slot.rot[1] + Math.cos(seconds * 0.33 + slot.phase) * 0.03,
+        slot.rot[2],
+      );
+      device.scale.setScalar(0.001 + t * 0.999);
     }
 
-    tilt.x += (pointer.y * 0.2 - tilt.x) * 0.04;
-    tilt.y += (pointer.x * 0.32 - tilt.y) * 0.04;
-    system.rotation.x = 0.2 + tilt.x + scroll * 0.5;
-    system.rotation.y = seconds * 0.035 + tilt.y;
+    // Yansımalar yavaşça kayar: camların ve çerçevelerin üzerinde ışık gezinir.
+    scene.environmentRotation.y = Math.sin(seconds * 0.12) * 0.6;
+
+    for (const { sprite, base } of bokeh) {
+      sprite.position.x = base.x + Math.sin(seconds * base.speed + base.phase) * 0.35;
+      sprite.position.y = base.y + Math.cos(seconds * base.speed * 0.8 + base.phase) * 0.25;
+    }
+    dust.rotation.y = seconds * 0.008;
   }
 
+  const render = () => renderer.render(scene, camera);
+
   // --- Döngü: yalnızca bölüm görünürken ve sekme açıkken çalışır.
+  // Kare süresi uzun süre 24 ms'yi aşarsa çözünürlük kademeli düşer (en az 0,75).
   let frameId = null;
   let last = 0;
   let elapsed = 0;
   let onScreen = true;
+  let slowFrames = 0;
+  let sampled = 0;
+
+  function adapt(delta) {
+    if (elapsed < INTRO_SECONDS + 0.5) return; // açılışta yükleme kaynaklı takılmaları sayma
+    sampled++;
+    if (delta > 0.024) slowFrames++;
+    if (sampled < 90) return;
+    if (slowFrames > 45 && dpr > 0.75) {
+      dpr = Math.max(0.75, dpr - 0.25);
+      applySize();
+    }
+    sampled = 0;
+    slowFrames = 0;
+  }
 
   function frame(now) {
     const delta = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
     elapsed += delta;
+    if (delta) adapt(delta);
     update(elapsed);
-    composer.render();
+    render();
     frameId = requestAnimationFrame(frame);
   }
 
@@ -374,7 +854,7 @@ export function mountHeroScene(canvas, host) {
     resize();
     if (frameId === null) {
       update(elapsed);
-      composer.render();
+      render();
     }
   });
   const visibilityObserver = new IntersectionObserver(
@@ -387,9 +867,10 @@ export function mountHeroScene(canvas, host) {
   );
   const onVisibility = () => (document.hidden ? stop() : start());
 
+  dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   resize();
   update(0);
-  composer.render(); // ilk kare hemen çizilir
+  render(); // ilk kare hemen çizilir
   resizeObserver.observe(host);
   visibilityObserver.observe(host);
   document.addEventListener('visibilitychange', onVisibility);
@@ -397,14 +878,13 @@ export function mountHeroScene(canvas, host) {
   start();
 
   return () => {
+    disposed = true;
     stop();
     resizeObserver.disconnect();
     visibilityObserver.disconnect();
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('pointermove', onPointerMove);
     disposables.forEach((item) => item.dispose());
-    bloom.dispose();
-    composer.dispose();
     renderer.dispose();
   };
 }
