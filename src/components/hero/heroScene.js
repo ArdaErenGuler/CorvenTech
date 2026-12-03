@@ -42,6 +42,7 @@ import { company, references } from '../../data/site';
  */
 
 const INTRO_SECONDS = 2.6;
+const MIP_BIAS = -0.75; // ekran dokularında keskinlik (negatif = daha net, fazlası titreme yapar)
 const CAMERA_Z = 11;
 
 /** Tarayıcı penceresi dokusu: üst çubuk + 1200×750 ekran görüntüsü. */
@@ -567,7 +568,7 @@ export function mountHeroScene(canvas, host) {
   rig.add(stack);
 
   // --- Ortak geometri ve malzemeler
-  const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  const anisotropy = renderer.capabilities.getMaxAnisotropy(); // eğik duran ekranlar da net olsun
   const windowScreen = track(screenGeometry(WINDOW_W, WINDOW_H, 0.07));
   const windowBody = track(bodyGeometry(WINDOW_W, WINDOW_H, 0.07, 0.035));
   const phoneScreen = track(screenGeometry(PHONE_W, PHONE_H, 0.13));
@@ -589,16 +590,23 @@ export function mountHeroScene(canvas, host) {
 
   /** Ekran: görüntü kendi ışığıyla (emissive) görünür, üstündeki parlak cam stüdyoyu yansıtır. */
   function makeScreenMaterial(texture, dim) {
-    return track(
-      new MeshStandardMaterial({
-        color: new Color('#000000'),
-        emissive: white.clone().multiplyScalar(dim),
-        emissiveMap: texture,
-        metalness: 0.15,
-        roughness: 0.12,
-        envMapIntensity: 0.5,
-      }),
-    );
+    const material = new MeshStandardMaterial({
+      color: new Color('#000000'),
+      emissive: white.clone().multiplyScalar(dim),
+      emissiveMap: texture,
+      metalness: 0.15,
+      roughness: 0.12,
+      envMapIntensity: 0.5,
+    });
+    // Pencereler ekranda dokudan küçük görünür; GPU bu durumda dokunun bulanık, küçültülmüş kopyasını
+    // (mipmap) seçer. Negatif sapma bir kademe daha keskin kopyayı seçtirir: yazılar net kalır.
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `totalEmissiveRadiance *= texture2D( emissiveMap, vEmissiveMapUv, ${MIP_BIAS.toFixed(2)} ).rgb;`,
+      );
+    };
+    return track(material);
   }
 
   function makeTexture(width, heightPx) {
@@ -718,8 +726,12 @@ export function mountHeroScene(canvas, host) {
   // --- Boyutlandırma ve yerleşim
   let width = 0;
   let height = 0;
-  let maxDpr = 1;
-  let dpr = 1;
+  // Ekranın kendi piksel yoğunluğunda çizilir (en fazla 2). Yavaşlıkta düşülebilecek en alt sınır 1:
+  // daha aşağısı yazıları bulanıklaştırır.
+  const nativeDpr = () => Math.min(window.devicePixelRatio || 1, 2);
+  let minDpr = 1;
+  let dpr = nativeDpr();
+  let dprCeiling = dpr;
   const layout = { x: 0, y: 0, scale: 1, look: 0.3 };
 
   function applySize() {
@@ -732,9 +744,14 @@ export function mountHeroScene(canvas, host) {
     height = host.clientHeight;
     if (!width || !height) return;
     const narrow = width < 768;
-    maxDpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.25 : 1.5);
-    dpr = Math.min(dpr, maxDpr) || maxDpr;
-    if (dpr < 1) dpr = Math.min(1, maxDpr);
+    // Yavaşlık nedeniyle düşürülmüş çözünürlük korunur; ekran değişirse yeni sınırlara oturtulur.
+    const ceiling = narrow ? Math.min(nativeDpr(), 1.5) : nativeDpr();
+    minDpr = Math.min(1, ceiling);
+    dpr = Math.min(Math.max(dpr, minDpr), ceiling);
+    if (ceiling !== dprCeiling) {
+      dpr = ceiling;
+      dprCeiling = ceiling;
+    }
     applySize();
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -807,7 +824,7 @@ export function mountHeroScene(canvas, host) {
   const render = () => renderer.render(scene, camera);
 
   // --- Döngü: yalnızca bölüm görünürken ve sekme açıkken çalışır.
-  // Kare süresi uzun süre 24 ms'yi aşarsa çözünürlük kademeli düşer (en az 0,75).
+  // Kare süresi uzun süre 24 ms'yi aşarsa çözünürlük kademeli düşer (en az 1).
   let frameId = null;
   let last = 0;
   let elapsed = 0;
@@ -820,8 +837,8 @@ export function mountHeroScene(canvas, host) {
     sampled++;
     if (delta > 0.024) slowFrames++;
     if (sampled < 90) return;
-    if (slowFrames > 45 && dpr > 0.75) {
-      dpr = Math.max(0.75, dpr - 0.25);
+    if (slowFrames > 45 && dpr > minDpr) {
+      dpr = Math.max(minDpr, dpr - 0.25);
       applySize();
     }
     sampled = 0;
@@ -867,7 +884,6 @@ export function mountHeroScene(canvas, host) {
   );
   const onVisibility = () => (document.hidden ? stop() : start());
 
-  dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   resize();
   update(0);
   render(); // ilk kare hemen çizilir
