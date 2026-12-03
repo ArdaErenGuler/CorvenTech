@@ -346,7 +346,8 @@ export const references = [
 
 /**
  * Yönettiğimiz sosyal medya hesapları. Yeni hesap için bu diziye bir nesne eklemek yeterli;
- * `handle` @ işaretiyle yazılır, `url` hesabın profil adresidir.
+ * `handle` @ işaretiyle yazılır, `url` hesabın profil adresidir. `logo` (isteğe bağlı) kare logo görselidir,
+ * ör. `/images/sosyal/abn-marble.png`; yoksa kartta marka adının baş harfleri görünür.
  */
 export const socialAccounts = [
   {

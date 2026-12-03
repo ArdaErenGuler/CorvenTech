@@ -40,7 +40,7 @@ Instagram görselleri ve onları üreten script'ler bu depoda değil, yan klasö
 | Hero | Three.js 3D süzülen cihazlar sahnesi (2D canvas yedekli), sola dayalı başlık, WhatsApp ve "Çalışmalarımıza Bak" düğmeleri |
 | 01 Girişimlerimiz | Kendi ürünlerimiz: GülerDepo, dersmate, Sigorta Acentesi Paneli, SiteFlowTR; liste satırları ve detay penceresi |
 | 02 Referanslar | Müşteriler için yapılan siteler; ekran görüntülü kart ızgarası, fareyle hafif 3D eğilme |
-| 03 Sosyal Medya | Yönettiğimiz Instagram hesapları; kart ızgarası |
+| 03 Sosyal Medya | Yönettiğimiz Instagram hesapları; logolu kartvizit kartları (geniş ekranda dörtlü sıra), fareyle hafif 3D eğilme |
 | 04 Çözümlerimiz | 8 hizmet (yazılım + sosyal medya), iki sütunlu çizgili liste |
 | 05 Paketler | Web, Sosyal Medya ve birleşik paket; fiyat yazılmaz, teklif düğmesiyle iletişime yönlendirir |
 | 06 Süreç | 4 adım, ızgara çizgileriyle bölünmüş alanlar |
@@ -112,7 +112,7 @@ Metinlerin tamamı `src/data/site.js` içindedir; bileşenlere dokunmadan düzen
 
 - **Paket:** `packages` dizisine bir nesne ekleyin. Sitede fiyat yayınlanmaz; `items` kapsamı, `footnote` ise bakım/çalışma biçimini anlatır. Fiyat metni `sections.packages.note` içindedir.
 - **Yeni referans:** `references` dizisine `{ id, name, category, location?, domain, url, image? }` ekleyin; ızgara kendiliğinden büyür. `domain` punycode adresin okunur hâlidir. `image` sitenin ana sayfa görüntüsüdür: `public/images/referanslar/` içine 1200×750 JPEG (≈100 KB) koyun.
-- **Yeni sosyal medya hesabı:** `socialAccounts` dizisine `{ id, name, category, platform, handle, url }` ekleyin.
+- **Yeni sosyal medya hesabı:** `socialAccounts` dizisine `{ id, name, category, platform, handle, url, logo? }` ekleyin. `logo` markanın logosu ya da profil fotoğrafıdır: `public/images/sosyal/` içine kare (en az 128×128) PNG/JPG koyup yolunu yazın (örn. `/images/sosyal/abn-marble.png`). Logo yoksa kartta marka adının baş harfleri görünür.
 - **Yeni girişim:** `ventures` dizisine bir nesne ekleyin (yalnızca kendi ürünlerimiz). `url` alanı satırda ve detay penceresinde site bağlantısı olarak gösterilir.
 - **Ekip fotoğrafı:** Görseli `public/images/ekip/` klasörüne koyup ilgili kişinin `photo` alanına yolunu yazın (örn. `/images/ekip/arda-eren-guler.jpg`). Fotoğraf yoksa baş harfler gösterilir.
 - **İletişim:** `company.email`, `company.instagram` ve `company.whatsapp` alanları; iletişim bölümü, pencere ve footer `contactChannels` listesini kullanır. WhatsApp bağlantısı wa.me biçiminde ülke kodlu ve boşluksuz yazılır. **Numara sitede yazı olarak gösterilmez**, yalnızca bağlantının içinde durur; satırda numara yerine çağrı metni (`value`) görünür, footer ise `shortLabel` alanını kullanır.
