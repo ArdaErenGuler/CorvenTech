@@ -5,12 +5,12 @@ import { company, contactChannels, navLinks } from '../../data/site';
 
 const externalProps = (channel) => (channel.external ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
-/** Sade footer, sayfanın tek siyah bandı: marka solda, bağlantılar tek sırada, altta telif satırı. */
+/** Sade footer: marka solda, bağlantılar tek sırada, altta telif satırı. */
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="theme-dark">
+    <footer className="border-t border-line bg-ink-soft">
       <Container className="py-12">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-sm">

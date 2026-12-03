@@ -495,16 +495,16 @@ function makeStudio() {
   };
 }
 
-/** Arka ışıma: ortası çok açık lavanta, kenarlara doğru sayfanın beyaz zeminine iner. */
+/** Arka ışıma: ortası hafif açık grafit (çok az mor), kenarlara doğru sayfanın siyah zeminine iner. */
 function makeGlowTexture(ink) {
   const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d');
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, '#ebe3ff');
-  g.addColorStop(0.22, '#f3eeff');
-  g.addColorStop(0.48, '#faf8ff');
+  g.addColorStop(0, '#1d1a26');
+  g.addColorStop(0.22, '#151419');
+  g.addColorStop(0.48, '#0e0e10');
   g.addColorStop(0.72, ink);
   g.addColorStop(1, ink);
   ctx.fillStyle = g;
@@ -535,10 +535,9 @@ export function mountHeroScene(canvas, host) {
   // Ekran görüntüleri kendi renkleriyle görünsün: ton eşleme yok.
   renderer.toneMapping = NoToneMapping;
 
-  const inkHex = getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim() || '#ffffff';
-  const ink = cssColor('--color-ink', '#ffffff');
+  const inkHex = getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim() || '#0a0a0b';
+  const ink = cssColor('--color-ink', '#0a0a0b');
   const accent = cssColor('--color-accent', '#7c3aed');
-  // Ekran içleri koyu olduğundan açık mor sabittir (sayfanın accent-light'ı beyaz zemine göre koyudur).
   const accentLight = new Color('#a78bfa');
   const white = new Color('#ffffff');
   renderer.setClearColor(ink, 1);
@@ -582,7 +581,7 @@ export function mountHeroScene(canvas, host) {
   const phoneScreen = track(screenGeometry(PHONE_W, PHONE_H, 0.13));
   const phoneBody = track(bodyGeometry(PHONE_W, PHONE_H, 0.13, 0.05));
   const bodyMaterial = track(
-    new MeshStandardMaterial({ color: new Color('#55555e'), metalness: 1, roughness: 0.28, envMapIntensity: 1.3 }),
+    new MeshStandardMaterial({ color: new Color('#6b6b74'), metalness: 1, roughness: 0.28, envMapIntensity: 1.3 }),
   );
   const glowTexture = track(makeDiscTexture());
   const spillMaterial = track(
@@ -590,7 +589,7 @@ export function mountHeroScene(canvas, host) {
       map: glowTexture,
       color: accent,
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.22,
       blending: NormalBlending,
       depthWrite: false,
     }),

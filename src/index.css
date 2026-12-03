@@ -9,61 +9,40 @@
    Köşeler: keskin tarafta (kart 8px, düğme 8px, etiket 4px); hap biçim yok.
    ========================================================================== */
 @theme {
-  /* Zeminler: beyaz ağırlıklı, nötr (mor tonsuz) griler */
-  --color-ink: #ffffff;
-  --color-ink-soft: #fafafa;
-  --color-surface: #f4f4f5;
-  --color-surface-2: #ededf0;
-  --color-surface-hover: #e4e4e8;
+  /* Zeminler: nötr siyah (mor tonsuz); katmanlar yalnızca bir iki ton açılır */
+  --color-ink: #0a0a0b;
+  --color-ink-soft: #111113;
+  --color-surface: #18181b;
+  --color-surface-2: #1f1f23;
+  --color-surface-hover: #27272a;
 
-  /* Metin: siyah başlık, nötr gri gövde */
-  --color-heading: #0a0a0b;
-  --color-body: #27272a;
-  --color-muted: #52525b;
-  --color-dim: #71717a;
+  /* Metin: beyaz başlık, nötr gri gövde */
+  --color-heading: #fafafa;
+  --color-body: #e4e4e7;
+  --color-muted: #a1a1aa;
+  --color-dim: #8b8b94;
 
   /* Vurgu: mor yalnızca vurgu, bağlantı ve ikonlarda */
-  /* accent: dolgu ve ikonlar; accent-light: küçük metin ve bağlantılar (beyaz zeminde okunurluk için bir ton koyu) */
+  /* accent: dolgu ve ikonlar; accent-light: küçük metin ve bağlantılar (siyah zeminde okunurluk için bir ton açık) */
   --color-accent: #7c3aed;
-  --color-accent-light: #6d28d9;
-  --color-accent-dark: #5b21b6;
-  --color-accent-subtle: rgb(124 58 237 / 0.08);
-  --color-accent-border: rgb(124 58 237 / 0.3);
+  --color-accent-light: #a78bfa;
+  --color-accent-dark: #6d28d9;
+  --color-accent-subtle: rgb(124 58 237 / 0.16);
+  --color-accent-border: rgb(124 58 237 / 0.4);
 
   /* Kenarlıklar */
-  --color-line: rgb(10 10 11 / 0.09);
-  --color-line-strong: rgb(10 10 11 / 0.16);
-  --color-line-accent: rgb(124 58 237 / 0.45);
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.18);
+  --color-line-accent: rgb(167 139 250 / 0.5);
 
   /* Tipografi — tek aile */
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
   /* Yalnızca üst katman yüzeyleri (modal, çekmece, bildirim) için tek gölge */
-  --shadow-overlay: 0 24px 60px rgb(10 10 11 / 0.14);
+  --shadow-overlay: 0 24px 60px rgb(0 0 0 / 0.55);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Siyah bant: bu sınıfın içindeki her şey aynı değişkenlerle koyu temaya döner (footer). */
-.theme-dark {
-  color-scheme: dark;
-  --color-ink: #0a0a0b;
-  --color-ink-soft: #121214;
-  --color-surface: #18181b;
-  --color-surface-2: #1f1f23;
-  --color-surface-hover: #27272a;
-  --color-heading: #fafafa;
-  --color-body: #e4e4e7;
-  --color-muted: #a1a1aa;
-  --color-dim: #8b8b94;
-  --color-accent-light: #a78bfa;
-  --color-accent-subtle: rgb(124 58 237 / 0.18);
-  --color-line: rgb(255 255 255 / 0.1);
-  --color-line-strong: rgb(255 255 255 / 0.18);
-  --color-line-accent: rgb(167 139 250 / 0.5);
-  background-color: var(--color-ink);
-  color: var(--color-body);
 }
 
 /* Giriş animasyonları (modal, toast, mobil çekmece) */
@@ -125,7 +104,7 @@
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
     /* Modal açılınca kaydırma çubuğu kaybolup sayfa yatay kaymasın */
     scrollbar-gutter: stable;
     scroll-behavior: smooth;
@@ -150,7 +129,7 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background-image: radial-gradient(rgb(10 10 11 / 0.06) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px);
     background-size: 34px 34px;
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 60%);
     mask-image: linear-gradient(to bottom, #000 0%, transparent 60%);
@@ -344,13 +323,13 @@
 .spotlight::before {
   inset: 0;
   z-index: -1;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(124 58 237 / 0.07), transparent 45%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(167 139 250 / 0.1), transparent 45%);
 }
 .spotlight::after {
   inset: 0;
   z-index: 3;
   padding: 1px;
-  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgb(124 58 237 / 0.7), transparent 55%);
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgb(196 181 253 / 0.85), transparent 55%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);

@@ -34,7 +34,7 @@ function BentoTile({ item }) {
     >
       <div
         aria-hidden="true"
-        className={`bento-visual relative ${size === 'large' ? 'flex-1' : 'flex-none'} bg-[radial-gradient(ellipse_at_top,rgb(124_58_237/0.09),transparent_70%)] p-4 pb-0 sm:p-5 sm:pb-0 ${VISUAL_HEIGHT[size]} ${inView ? '' : 'bento-paused'}`}
+        className={`bento-visual relative ${size === 'large' ? 'flex-1' : 'flex-none'} bg-[radial-gradient(ellipse_at_top,rgb(124_58_237/0.16),transparent_70%)] p-4 pb-0 sm:p-5 sm:pb-0 ${VISUAL_HEIGHT[size]} ${inView ? '' : 'bento-paused'}`}
       >
         <div className={`h-full ${FRAMED.has(item.visual) ? '[mask-image:linear-gradient(to_bottom,#000_80%,transparent)]' : 'pb-4 sm:pb-5'}`}>
           <BentoVisual type={item.visual} />

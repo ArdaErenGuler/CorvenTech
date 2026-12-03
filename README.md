@@ -47,7 +47,7 @@ Instagram görselleri ve onları üreten script'ler bu depoda değil, yan klasö
 | 06 Süreç | 4 adımlı zaman çizgisi: sayfa kaydıkça çizgi dolar, adımlar sırayla yanar (dar ekranda dikey) |
 | 07 Hakkımızda | Kısa tanıtım ve kurucu satırları (fotoğraf, LinkedIn, GitHub) |
 | 08 İletişim | WhatsApp, e-posta ve Instagram satırları |
-| Footer | Sayfanın tek siyah bandı (`theme-dark`): marka, menü, iletişim ve telif satırı |
+| Footer | Bir ton açık zeminde marka, menü, iletişim ve telif satırı |
 
 ## Önrender ve SEO
 
@@ -60,25 +60,23 @@ Bu yüzden bileşenler render sırasında `window`/`document` kullanmamalı; tar
 - `src/components/hero/HeroBackdrop.jsx`: sayfa 2D `HeroCanvas` ile açılır; tarayıcı boşa çıkınca `heroScene.js` (Three.js) ayrı parça olarak yüklenir ve 3D sahne üstüne yumuşakça geçer.
 - `src/components/hero/heroScene.js`: havada süzülen cihazlar. Referans sitelerimizin ekran görüntüleri tarayıcı pencerelerinde, yanlarında örnek bir yönetim paneli ve Instagram profili açık bir telefon var. Metal çerçeveler ve parlak camlar stüdyo ışığını yansıtır. Cihazlar açılışta sırayla gelir, fareyle eğilir, sayfa kaydıkça yukarı kayar. Pencerelerde hangi referansların görüneceği `WINDOW_SITES`, cihazların yerleri `SLOTS`, ekran genişliğine göre yerleşim `resize()` içinde. Panel ve telefon ekranları canvas ile çizilir (`drawDashboard`, `drawPhone`).
 - Akıcılık için son işlem (bloom, alan derinliği) ve ışık kıran cam kullanılmaz; sahne tek geçişte çizilir. Kare süresi uzarsa çözünürlük kendiliğinden düşer (ekranın kendi yoğunluğundan en fazla 1'e kadar). Ekran dokularında negatif mipmap sapması (`MIP_BIAS`) ve en yüksek anizotropik süzme kullanılır; küçük görünen pencerelerdeki yazılar böylece net kalır.
-- Tuval opak çizilir; zemin rengi `--color-ink` (beyaz), alt kenar maskeyle sayfaya karışır. Cihaz ekranlarının içi koyu kalır (grafit), sahne çevresi açık lavanta ışımadır.
-- Geniş ekranda cihaz grubu başlığın (`h1`) sağ kenarının sağında başlar, yer darsa küçülür; dar ekranda Hero'nun alt dolgusunda, düğmelerin altına yerleşir. Beyaz zeminde koyu cihazlar yazıyla çakışmamalıdır.
+- Tuval opak çizilir; zemin rengi `--color-ink`, alt kenar maskeyle sayfaya karışır. Cihaz ekranlarının içi grafittir, sahnenin ortasında çok hafif morumsu bir ışıma vardır.
+- Geniş ekranda cihaz grubu başlığın (`h1`) sağ kenarının sağında başlar, yer darsa küçülür; dar ekranda Hero'nun alt dolgusunda, düğmelerin altına yerleşir. Cihazlar yazıyla çakışmamalıdır.
 - Hareket azaltma tercihi, veri tasarrufu modu, 2 çekirdekli cihazlar ve WebGL olmayan tarayıcılarda 2D sürüm kalır. Bölüm ekrandan çıkınca ya da sekme gizlenince animasyon durur.
 - **Windows'ta "Animasyon efektleri" kapalıysa** tarayıcı hareket azaltma bildirir ve 3D görünmez. Test için adrese `?3d=1` ekleyin (ör. `http://localhost:4173/?3d=1`).
 
 ## Tasarım sistemi
 
-Beyaz ağırlıklı tema: beyaz zemin, siyah başlıklar ve ana düğmeler, mor yalnızca vurgu (vurgulu kelime, ikon, bağlantı, etkin durum). Griler nötrdür (mor tonu yok). Tokenlar `src/index.css` içindeki `@theme` bloğunda:
+Nötr siyah tema: siyah zemin (mor tonsuz), beyaz başlıklar ve ana düğmeler, mor yalnızca vurgu (vurgulu kelime, ikon, bağlantı, etkin durum). Griler nötrdür. Tokenlar `src/index.css` içindeki `@theme` bloğunda; tema yalnızca bu değerlerle değişir, bileşenlerde ayrı renk yazılmaz:
 
 | Token | Değer | Kullanım |
 | --- | --- | --- |
-| `ink` | `#ffffff` | Sayfa zemini |
-| `ink-soft` | `#fafafa` | Kartlar |
-| `surface` / `surface-2` | `#f4f4f5` / `#ededf0` | Pencereler, ikincil düğmeler, satır hover |
-| `heading` / `body` / `muted` / `dim` | `#0a0a0b` / `#27272a` / `#52525b` / `#71717a` | Metin hiyerarşisi |
-| `accent` / `accent-light` | `#7c3aed` / `#6d28d9` | Mor vurgu; `accent-light` küçük metin ve bağlantılar içindir (beyazda okunurluk için bir ton koyu) |
-| `line` / `line-strong` | `rgba(10,10,11,.09)` / `.16` | Kenarlık ve ayraçlar |
-
-**Siyah bant:** `.theme-dark` sınıfı içindeki her şey aynı tokenların koyu değerleriyle çizilir (şu an yalnızca footer). Yeni bir koyu bölüm gerekirse sınıfı eklemek yeterlidir; bileşenlerde ayrı renk yazılmaz.
+| `ink` | `#0a0a0b` | Sayfa zemini |
+| `ink-soft` | `#111113` | Kartlar, footer |
+| `surface` / `surface-2` | `#18181b` / `#1f1f23` | Pencereler, ikincil düğmeler, satır hover |
+| `heading` / `body` / `muted` / `dim` | `#fafafa` / `#e4e4e7` / `#a1a1aa` / `#8b8b94` | Metin hiyerarşisi |
+| `accent` / `accent-light` | `#7c3aed` / `#a78bfa` | Mor vurgu; `accent-light` küçük metin ve bağlantılar içindir (siyahta okunurluk için bir ton açık) |
+| `line` / `line-strong` | `rgba(255,255,255,.10)` / `.18` | Kenarlık ve ayraçlar |
 
 **Kurallar:**
 
@@ -86,9 +84,9 @@ Beyaz ağırlıklı tema: beyaz zemin, siyah başlıklar ve ana düğmeler, mor 
 - **Bölüm başlığı:** sıra numarası + ince çizgi + etiket üst satırda, başlık sola dayalı, açıklama geniş ekranda sağ sütunda. Ortalanmış rozet kalıbı kullanılmaz.
 - **Yüzeyler:** cam/bevel parlaması, kutu gölgesi ve atmosferik ışık lekesi yok (istisna: aşağıdaki vitrin efektleri). Ayrım kenarlık, düz zemin tonu ve boşlukla kurulur. Tek gölge tokenı (`shadow-overlay`) yalnızca pencere ve çekmecede kullanılır.
 - **Köşeler:** kart ve düğme 8px (`rounded-lg`), etiket 4px (`rounded`), pencere 12px (`rounded-xl`). Hap biçim kullanılmaz.
-- **Bölüm ayrımı:** dönüşümlü açık/koyu şerit yok (yalnızca footer siyah); bölümler üstlerindeki tek saç teli çizgiyle ayrılır. Izgara ayraçları hücre kenarlığıyla çizilir (ebeveyn zemini + `gap-px` yöntemi giriş animasyonuyla çakışır).
+- **Bölüm ayrımı:** dönüşümlü açık/koyu şerit yok; bölümler üstlerindeki tek saç teli çizgiyle ayrılır. Izgara ayraçları hücre kenarlığıyla çizilir (ebeveyn zemini + `gap-px` yöntemi giriş animasyonuyla çakışır).
 - **Arka plan:** yukarıdan aşağı sönümlenen ince nokta ızgarası.
-- **Ana düğme** siyahtır, üzerine gelince mora döner; ikincil düğme açık gridir.
+- **Ana düğme** beyazdır, üzerine gelince mora döner; ikincil düğme koyu gridir.
 - **Vitrin efektleri** (`index.css` sonundaki blok): bento görsellerinin `bento-*` animasyonları (kutu ekrandan çıkınca `.bento-paused` ile durur), fareyi izleyen ışık (`.spotlight` sınıfı; konum `src/hooks/useSpotlight.js` ile tek dinleyiciden yazılır, yalnızca fareli cihazlarda), kayan logo şeridi (`.marquee-track`), referans önizlemelerinin kayması ve parallaksı, süreç zaman çizgisi (`--progress`). Hepsi hareket azaltma tercihinde durur.
 
 ## Klasör yapısı

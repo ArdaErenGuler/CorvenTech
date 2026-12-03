@@ -13,13 +13,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'public', 'og-cover.png');
 
 const COLORS = {
-  ink: '#ffffff',
-  inkSoft: '#fafafa',
-  heading: '#0a0a0b',
-  muted: '#52525b',
+  ink: '#0a0a0b',
+  inkSoft: '#111113',
+  heading: '#fafafa',
+  muted: '#a1a1aa',
   accent: '#7c3aed',
-  accentLight: '#6d28d9',
-  line: 'rgba(10,10,11,0.1)',
+  accentLight: '#a78bfa',
+  line: 'rgba(255,255,255,0.12)',
 };
 
 /** Hero'daki yörünge çizgilerinin sade bir yansıması. */

@@ -29,7 +29,7 @@ function PanelVisual() {
       <div className="hidden w-[18%] shrink-0 flex-col gap-3 border-r border-line bg-ink-soft p-3 sm:flex">
         <span className="size-5 rounded-md bg-gradient-to-br from-[#6330cc] to-accent-light" />
         {[80, 60, 72, 50, 66, 58].map((w, i) => (
-          <span key={w} className={`flex items-center gap-2 rounded-md px-1.5 py-1.5 ${i === 0 ? 'bg-accent/10' : ''}`}>
+          <span key={w} className={`flex items-center gap-2 rounded-md px-1.5 py-1.5 ${i === 0 ? 'bg-accent/20' : ''}`}>
             <span className={`size-2.5 shrink-0 rounded ${i === 0 ? 'bg-accent-light' : 'bg-heading/12'}`} />
             <Skel className={`h-1.5 ${i === 0 ? 'bg-heading/50' : 'bg-heading/10'}`} style={{ width: `${w}%` }} />
           </span>
@@ -74,7 +74,7 @@ function PanelVisual() {
             <svg viewBox="0 0 200 80" preserveAspectRatio="none" className="mt-2 min-h-0 w-full flex-1">
               <defs>
                 <linearGradient id="bento-area" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="var(--color-accent)" stopOpacity="0.28" />
+                  <stop offset="0" stopColor="var(--color-accent-light)" stopOpacity="0.4" />
                   <stop offset="1" stopColor="var(--color-accent-light)" stopOpacity="0" />
                 </linearGradient>
               </defs>
@@ -115,7 +115,7 @@ function PanelVisual() {
 
       {/* Beliren bildirim */}
       <div className="bento-toast absolute right-3 bottom-3 flex items-center gap-2.5 rounded-lg border border-line-strong bg-surface-2 px-3 py-2.5 shadow-overlay sm:right-5 sm:bottom-5">
-        <span className="grid size-6 place-items-center rounded-full bg-emerald-500/15 text-emerald-600">
+        <span className="grid size-6 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
           <Icon name="check" className="size-3.5" strokeWidth={2.5} />
         </span>
         <span className="flex flex-col gap-1.5">
@@ -147,7 +147,7 @@ function WebVisual() {
       </div>
       {/* İmleç */}
       <svg viewBox="0 0 24 24" className="bento-cursor absolute size-5 drop-shadow" aria-hidden="true">
-        <path d="M4 3l7 17 2.5-7.5L21 10z" fill="#0a0a0b" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M4 3l7 17 2.5-7.5L21 10z" fill="#fff" stroke="#0a0a0b" strokeWidth="1.2" strokeLinejoin="round" />
       </svg>
     </div>
   );
@@ -157,7 +157,7 @@ function WebVisual() {
 function CommerceVisual() {
   const products = [
     'from-[#ede9fe] via-[#a78bfa] to-[#6d28d9]',
-    'from-[#3f3f46] via-[#18181b] to-[#0a0a0b]',
+    'from-[#71717a] via-[#3f3f46] to-[#18181b]',
     'from-[#fafafa] via-[#e4e4e7] to-[#a1a1aa]',
   ];
   return (
@@ -243,7 +243,7 @@ function FlowVisual() {
     <svg viewBox="0 0 600 200" className="h-full w-full" role="presentation">
       <defs>
         <radialGradient id="bento-hub" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="var(--color-accent)" stopOpacity="0.25" />
+          <stop offset="0" stopColor="var(--color-accent)" stopOpacity="0.45" />
           <stop offset="1" stopColor="var(--color-accent)" stopOpacity="0" />
         </radialGradient>
       </defs>

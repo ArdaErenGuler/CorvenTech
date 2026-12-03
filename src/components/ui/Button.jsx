@@ -3,7 +3,7 @@ import Icon from './Icon';
 const BASE =
   'group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-60';
 
-// Ana düğme siyahtır (koyu bantta beyaz), üzerine gelince mora döner: mor yalnızca vurgu olarak kalır.
+// Ana düğme beyazdır (siyah zeminde en güçlü karşıtlık), üzerine gelince mora döner: mor yalnızca vurgu olarak kalır.
 const VARIANTS = {
   primary: 'bg-heading text-ink hover:bg-accent hover:text-white',
   secondary: 'border border-line-strong bg-surface-2 text-heading hover:border-line-accent hover:bg-surface-hover',
