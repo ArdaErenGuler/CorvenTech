@@ -28,7 +28,7 @@ export default function MobileDrawer({ open, onClose, onContact, activeId }) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[90] lg:hidden">
+    <div className="fixed inset-0 z-[90] xl:hidden">
       <button
         type="button"
         aria-label="Menüyü kapat"

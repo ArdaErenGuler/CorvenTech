@@ -9,7 +9,7 @@
 ```bash
 npm install
 npm run dev      # geliştirme sunucusu → http://localhost:5173
-npm run build    # üretim derlemesi → dist/
+npm run build    # üretim derlemesi + önrender → dist/ (scripts/prerender.mjs)
 npm run preview  # derlemeyi yerelde önizle
 npm run og       # paylaşım kapak görselini üretir → public/og-cover.png
 npm run zip      # derleyip cPanel'e yüklenecek tek zip üretir → corventech-site.zip
@@ -36,28 +36,41 @@ Instagram görselleri ve onları üreten script'ler bu depoda değil, yan klasö
 
 | Bölüm | İçerik |
 | --- | --- |
-| Navbar | Logo, 7 bağlantı, "Bize Ulaşın" düğmesi; aktif bölüm noktayla işaretlenir, mobilde sağdan açılan çekmece |
-| Hero | Yörünge animasyonu (canvas), sola dayalı başlık ve iki düğme |
-| 01 Girişimlerimiz | Kendi ürünlerimiz: GülerDepo, dersmate, SiteFlowTR; liste satırları ve detay penceresi |
-| 02 Referanslar | Müşteriler için yapılan siteler; kart ızgarası, liste uzadıkça satır ekler |
-| 03 Çözümlerimiz | 8 hizmet (yazılım + sosyal medya), iki sütunlu çizgili liste |
-| 04 Paketler | Web, Sosyal Medya ve birleşik paket; fiyat yazılmaz, teklif düğmesiyle iletişime yönlendirir |
-| 05 Süreç | 4 adım, ızgara çizgileriyle bölünmüş alanlar |
-| 06 Hakkımızda | Kısa tanıtım ve üç kurucu satırı (fotoğraf, LinkedIn, GitHub) |
-| 07 İletişim | WhatsApp, e-posta ve Instagram satırları |
+| Navbar | Logo, 8 bağlantı, "Bize Ulaşın" düğmesi; aktif bölüm noktayla işaretlenir, 1280px altında sağdan açılan çekmece |
+| Hero | Three.js 3D yörünge sahnesi (2D canvas yedekli), sola dayalı başlık, WhatsApp ve "Çalışmalarımıza Bak" düğmeleri |
+| 01 Girişimlerimiz | Kendi ürünlerimiz: GülerDepo, dersmate, Sigorta Acentesi Paneli, SiteFlowTR; liste satırları ve detay penceresi |
+| 02 Referanslar | Müşteriler için yapılan siteler; ekran görüntülü kart ızgarası, fareyle hafif 3D eğilme |
+| 03 Sosyal Medya | Yönettiğimiz Instagram hesapları; kart ızgarası |
+| 04 Çözümlerimiz | 8 hizmet (yazılım + sosyal medya), iki sütunlu çizgili liste |
+| 05 Paketler | Web, Sosyal Medya ve birleşik paket; fiyat yazılmaz, teklif düğmesiyle iletişime yönlendirir |
+| 06 Süreç | 4 adım, ızgara çizgileriyle bölünmüş alanlar |
+| 07 Hakkımızda | Kısa tanıtım ve kurucu satırları (fotoğraf, LinkedIn, GitHub) |
+| 08 İletişim | WhatsApp, e-posta ve Instagram satırları |
 | Footer | Marka, menü, iletişim ve telif satırı |
+
+## Önrender ve SEO
+
+`npm run build` önce Vite derlemesini yapar, ardından `scripts/prerender.mjs` sayfayı `src/entry-server.jsx` ile sunucu tarafında bir kez render edip `dist/index.html` içindeki boş köke yazar. Arama motorları ve paylaşım botları içeriği JavaScript çalıştırmadan görür; tarayıcıda `src/main.jsx` bu HTML'e bağlanır (`hydrateRoot`). `npm run dev` sırasında kök boş gelir ve normal çizim yapılır.
+
+Bu yüzden bileşenler render sırasında `window`/`document` kullanmamalı; tarayıcıya özel kod `useEffect` içinde kalmalı. Şirket bilgileri `index.html` içindeki JSON-LD bloğunda da durur.
+
+## Hero 3D sahnesi
+
+- `src/components/hero/HeroBackdrop.jsx`: sayfa 2D `HeroCanvas` ile açılır; tarayıcı boşa çıkınca `heroScene.js` (Three.js) ayrı parça olarak yüklenir ve 3D sahne üstüne yumuşakça geçer.
+- `src/components/hero/heroScene.js`: çekirdek, yörüngeler, izler ve toz. Yörüngelerin boyutu, eğimi ve hızı dosyanın başındaki `ORBITS` listesinde.
+- Hareket azaltma tercihi, veri tasarrufu modu, 2 çekirdekli cihazlar ve WebGL olmayan tarayıcılarda 2D sürüm kalır. Bölüm ekrandan çıkınca ya da sekme gizlenince animasyon durur.
 
 ## Tasarım sistemi
 
-Koyu antrasit-lacivert tema, camgöbeği marka vurgusu. Tokenlar `src/index.css` içindeki `@theme` bloğunda:
+Koyu mor-antrasit tema, mor marka vurgusu. Tokenlar `src/index.css` içindeki `@theme` bloğunda:
 
 | Token | Değer | Kullanım |
 | --- | --- | --- |
-| `ink` | `#0B0F19` | Sayfa zemini (tüm sayfa tek zemin) |
-| `ink-soft` | `#111625` | Pencere içi bilgi kutuları |
-| `surface` / `surface-2` | `#161C2E` / `#1C243A` | Pencereler, ikincil düğmeler, satır hover |
-| `heading` / `body` / `muted` / `dim` | `#F8FAFC` / `#E2E8F0` / `#94A3B8` / `#7B899D` | Metin hiyerarşisi |
-| `accent` / `accent-light` | `#00B4D8` / `#48CAE4` | Marka vurgusu, birincil düğme, ikonlar |
+| `ink` | `#0d0b17` | Sayfa zemini (tüm sayfa tek zemin) |
+| `ink-soft` | `#131022` | Kartlar, pencere içi bilgi kutuları |
+| `surface` / `surface-2` | `#1a162b` / `#211c36` | Pencereler, ikincil düğmeler, satır hover |
+| `heading` / `body` / `muted` / `dim` | `#f8fafc` / `#e4e2ee` / `#a39cb8` / `#8a83a0` | Metin hiyerarşisi |
+| `accent` / `accent-light` | `#7c3aed` / `#a06cff` | Marka vurgusu, birincil düğme, ikonlar |
 | `line` / `line-strong` | `rgba(255,255,255,.12)` / `.20` | Kenarlık ve ayraçlar |
 
 **Kurallar:**
@@ -68,7 +81,7 @@ Koyu antrasit-lacivert tema, camgöbeği marka vurgusu. Tokenlar `src/index.css`
 - **Köşeler:** kart ve düğme 8px (`rounded-lg`), etiket 4px (`rounded`), pencere 12px (`rounded-xl`). Hap biçim kullanılmaz.
 - **Bölüm ayrımı:** dönüşümlü açık/koyu şerit yok; bölümler üstlerindeki tek saç teli çizgiyle ayrılır. Izgara ayraçları hücre kenarlığıyla çizilir (ebeveyn zemini + `gap-px` yöntemi giriş animasyonuyla çakışır).
 - **Arka plan:** yukarıdan aşağı sönümlenen ince nokta ızgarası.
-- Camgöbeği zemin üzerindeki metinler, okunabilirlik için koyu renktedir.
+- Koyu mor zemin üzerindeki metinler, kontrast için beyazdır.
 
 ## Klasör yapısı
 
@@ -76,15 +89,16 @@ Koyu antrasit-lacivert tema, camgöbeği marka vurgusu. Tokenlar `src/index.css`
 src/
 ├── data/site.js            # Tüm içerik: şirket, iletişim, girişimler, çözümler, süreç, ekip
 ├── context/UIContext.jsx   # Açık pencere ve bildirim (toast) durumu
-├── hooks/                  # useInView, useActiveSection, useScrolled, useFocusTrap
+├── hooks/                  # useInView, useActiveSection, useScrolled, useFocusTrap, useTilt
 ├── utils/url.js            # Adresten alan adı çıkarma
 ├── components/
 │   ├── layout/             # Navbar, MobileDrawer, Footer
 │   ├── ui/                 # Button, Badge, Chip, Modal, Toast, Section, SectionHeader, Icon, Logo, Reveal
 │   ├── cards/              # VentureRow, FounderCard, ContactCard
 │   ├── modals/             # VentureModal, ContactModal
-│   └── hero/HeroCanvas.jsx # Hero arka plan animasyonu
-├── sections/               # Hero, Ventures, References, Solutions, Packages, Process, About, Contact
+│   └── hero/               # HeroBackdrop (2D/3D geçişi), HeroCanvas (2D), heroScene.js (Three.js)
+├── sections/               # Hero, Ventures, References, SocialMedia, Solutions, Packages, Process, About, Contact
+├── entry-server.jsx        # Önrender girişi (scripts/prerender.mjs kullanır)
 ├── App.jsx
 └── index.css               # Tailwind + tasarım tokenları
 ```
@@ -94,7 +108,8 @@ src/
 Metinlerin tamamı `src/data/site.js` içindedir; bileşenlere dokunmadan düzenlenebilir.
 
 - **Paket:** `packages` dizisine bir nesne ekleyin. Sitede fiyat yayınlanmaz; `items` kapsamı, `footnote` ise bakım/çalışma biçimini anlatır. Fiyat metni `sections.packages.note` içindedir.
-- **Yeni referans:** `references` dizisine `{ id, name, category, location?, domain, url }` ekleyin; ızgara kendiliğinden büyür, başka dosyaya dokunulmaz. `domain` punycode adresin okunur hâlidir.
+- **Yeni referans:** `references` dizisine `{ id, name, category, location?, domain, url, image? }` ekleyin; ızgara kendiliğinden büyür. `domain` punycode adresin okunur hâlidir. `image` sitenin ana sayfa görüntüsüdür: `public/images/referanslar/` içine 1200×750 JPEG (≈100 KB) koyun.
+- **Yeni sosyal medya hesabı:** `socialAccounts` dizisine `{ id, name, category, platform, handle, url }` ekleyin.
 - **Yeni girişim:** `ventures` dizisine bir nesne ekleyin (yalnızca kendi ürünlerimiz). `url` alanı satırda ve detay penceresinde site bağlantısı olarak gösterilir.
 - **Ekip fotoğrafı:** Görseli `public/images/ekip/` klasörüne koyup ilgili kişinin `photo` alanına yolunu yazın (örn. `/images/ekip/arda-eren-guler.jpg`). Fotoğraf yoksa baş harfler gösterilir.
 - **İletişim:** `company.email`, `company.instagram` ve `company.whatsapp` alanları; iletişim bölümü, pencere ve footer `contactChannels` listesini kullanır. WhatsApp bağlantısı wa.me biçiminde ülke kodlu ve boşluksuz yazılır. **Numara sitede yazı olarak gösterilmez**, yalnızca bağlantının içinde durur; satırda numara yerine çağrı metni (`value`) görünür, footer ise `shortLabel` alanını kullanır.

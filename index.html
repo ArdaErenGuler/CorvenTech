@@ -43,6 +43,31 @@
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Yapısal veri: arama motorlarına şirketin ne yaptığını ve resmî profillerini bildirir -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "CorvenTech",
+        "url": "https://www.corventech.tr/",
+        "logo": "https://www.corventech.tr/favicon.svg",
+        "image": "https://www.corventech.tr/og-cover.png",
+        "description": "Kurumsal web sitesi, işletme paneli, özel yazılım ve sosyal medya yönetimi hizmeti veren, kendi ürünlerini de geliştiren yazılım ekibi.",
+        "areaServed": { "@type": "Country", "name": "Türkiye" },
+        "knowsLanguage": "tr",
+        "sameAs": ["https://www.instagram.com/corventech.tr/", "https://github.com/ArdaErenGuler"],
+        "founder": [
+          { "@type": "Person", "name": "Arda Eren Güler", "sameAs": "https://www.linkedin.com/in/ardaerenglr" },
+          { "@type": "Person", "name": "Melih Gürevin", "sameAs": "https://www.linkedin.com/in/melih-gurevin" }
+        ],
+        "makesOffer": [
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Kurumsal web sitesi" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "İşletme paneli ve özel yazılım" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Sosyal medya yönetimi" } }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -18,7 +18,7 @@ function NavLink({ label, href, active }) {
     <a
       href={href}
       aria-current={active ? 'location' : undefined}
-      className={`inline-flex items-center gap-2 py-2 text-[0.93rem] font-medium transition-colors duration-200 hover:text-heading ${
+      className={`inline-flex items-center gap-2 whitespace-nowrap py-2 text-[0.93rem] font-medium transition-colors duration-200 hover:text-heading ${
         active ? 'text-heading' : 'text-muted'
       }`}
     >
@@ -39,7 +39,7 @@ export default function Navbar() {
 
   // Masaüstü genişliğine geçilirse açık kalmış çekmeceyi kapat.
   useEffect(() => {
-    const media = window.matchMedia('(min-width: 1024px)');
+    const media = window.matchMedia('(min-width: 1280px)');
     const onChange = (event) => event.matches && setDrawerOpen(false);
     media.addEventListener('change', onChange);
     return () => media.removeEventListener('change', onChange);
@@ -61,7 +61,7 @@ export default function Navbar() {
         <Container className="flex h-18 items-center justify-between gap-6">
           <Logo />
 
-          <nav aria-label="Ana menü" className="hidden lg:block">
+          <nav aria-label="Ana menü" className="hidden xl:block">
             <ul className="flex items-center gap-7">
               {navLinks.map((link) => (
                 <li key={link.href}>
@@ -85,7 +85,7 @@ export default function Navbar() {
               aria-expanded={drawerOpen}
               aria-controls="mobile-drawer"
               aria-label="Menüyü aç"
-              className="grid size-11 place-items-center rounded-lg border border-line text-heading transition-colors hover:border-line-accent lg:hidden"
+              className="grid size-11 place-items-center rounded-lg border border-line text-heading transition-colors hover:border-line-accent xl:hidden"
             >
               <Icon name="menu" className="size-5" strokeWidth={2} />
             </button>

@@ -69,13 +69,14 @@ export const navLinks = [
 
 export const hero = {
   title: {
-    lead: 'Fikirleri Gerçeğe Dönüştüren',
-    highlight: 'Kod Mimarisi',
+    lead: 'İşletmenizin web sitesi, paneli ve sosyal medyası',
+    highlight: 'tek ekipten',
   },
   description:
-    'Kurumsal web sitelerinden işletme panellerine, sosyal medya yönetiminden içerik üretimine kadar; hem kendi ürünlerimizi geliştiriyor hem işletmelerin dijital işlerini üstleniyoruz.',
-  primaryCta: { label: 'Girişimlerimizi Keşfet', href: '#girisimlerimiz' },
-  secondaryCta: { label: 'İletişime Geç' },
+    'Kurumsal web sitesi, işletme paneli ve sosyal medya yönetimi. Kendi ürünlerimizi geliştirirken edindiğimiz deneyimle işletmenizin dijital işlerini baştan sona üstleniyoruz.',
+  // Birincil düğme ziyaretçiyi doğrudan konuşmaya taşır; ikincisi yapılan işlere götürür.
+  primaryCta: { label: "WhatsApp'tan Yaz", href: company.whatsapp.url, external: true },
+  secondaryCta: { label: 'Çalışmalarımıza Bak', href: '#referanslar' },
 };
 
 export const sections = {
@@ -285,6 +286,7 @@ export const solutions = [
  * kendiliğinden satır ekler, bölümün boyu kontrolden çıkmaz.
  * Yeni referans için bu diziye bir nesne eklemek yeterli; başka dosyaya dokunulmaz.
  * `domain` alanı punycode adresin okunur hâlidir; bağlantı `url` üzerinden kurulur.
+ * `image`: sitenin ana sayfa ekran görüntüsü (public/images/referanslar/, 1200x750 JPEG).
  */
 export const references = [
   {
@@ -294,6 +296,7 @@ export const references = [
     location: 'İzmir',
     domain: 'aloradreamsgarden.com.tr',
     url: 'https://www.aloradreamsgarden.com.tr/',
+    image: '/images/referanslar/alora-dreams-garden.jpg',
   },
   {
     id: 'tugce-mimarlik',
@@ -302,6 +305,7 @@ export const references = [
     location: 'İzmir',
     domain: 'tugcemimarlik.com.tr',
     url: 'https://www.tugcemimarlik.com.tr/',
+    image: '/images/referanslar/tugce-mimarlik.jpg',
   },
   {
     id: 'patika-pet-kuafor',
@@ -310,6 +314,7 @@ export const references = [
     location: 'Balıkesir',
     domain: 'balıkesirpatikapetkuaför.com.tr',
     url: 'https://www.xn--balkesirpatikapetkuafr-fic11l.com.tr/',
+    image: '/images/referanslar/patika-pet-kuafor.jpg',
   },
   {
     id: 'bircan-pet-kuafor',
@@ -317,6 +322,7 @@ export const references = [
     category: 'Pet Kuaförü ve Köpek Eğitimi',
     domain: 'bircanpetkuaför.com.tr',
     url: 'https://www.xn--bircanpetkuafr-7pb.com.tr/',
+    image: '/images/referanslar/bircan-pet-kuafor.jpg',
   },
 ];
 
@@ -340,6 +346,22 @@ export const socialAccounts = [
     platform: 'Instagram',
     handle: '@novainsaatyapi',
     url: 'https://www.instagram.com/novainsaatyapi/',
+  },
+  {
+    id: 'abn_marble',
+    name: 'ABN Marble',
+    category: 'Mermer ve Doğal Taş',
+    platform: 'Instagram',
+    handle: '@abn_marble',
+    url: 'https://www.instagram.com/abn_marble/',
+  },
+  {
+    id: 'bello_insaat',
+    name: 'Bello İnşaat',
+    category: 'İnşaat',
+    platform: 'Instagram',
+    handle: '@bello_insaat',
+    url: 'https://www.instagram.com/bello_insaat/',
   },
 ];
 

@@ -1,20 +1,18 @@
 import Container from '../components/ui/Container';
 import Button from '../components/ui/Button';
 import Reveal from '../components/ui/Reveal';
-import HeroCanvas from '../components/hero/HeroCanvas';
+import HeroBackdrop from '../components/hero/HeroBackdrop';
 import { company, hero } from '../data/site';
-import { useUI } from '../context/UIContext';
 
 export default function Hero() {
   const { title, description, primaryCta, secondaryCta } = hero;
-  const { openModal } = useUI();
 
   return (
     <section
       id="top"
       className="relative flex min-h-[88vh] items-center overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-20 md:pt-44 md:pb-28"
     >
-      <HeroCanvas />
+      <HeroBackdrop />
 
       <Container className="relative">
         {/* Sola dayalı tek sütun: yörünge animasyonu sağ tarafta nefes alır */}
@@ -31,10 +29,15 @@ export default function Hero() {
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{description}</p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Button href={primaryCta.href} size="lg" icon="arrow-right">
+            <Button
+              href={primaryCta.href}
+              size="lg"
+              icon="arrow-right"
+              {...(primaryCta.external && { target: '_blank', rel: 'noopener noreferrer' })}
+            >
               {primaryCta.label}
             </Button>
-            <Button size="lg" variant="secondary" onClick={() => openModal({ type: 'contact' })}>
+            <Button href={secondaryCta.href} size="lg" variant="secondary">
               {secondaryCta.label}
             </Button>
           </div>

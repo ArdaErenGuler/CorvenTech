@@ -23,6 +23,7 @@ export default function VentureRow({ venture }) {
       <p className="text-sm leading-relaxed text-muted md:col-span-5">{description}</p>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3 md:col-span-3 md:justify-end">
+        {!url && <span className="text-sm text-dim">Giriş gerektiren özel panel</span>}
         {url && (
           <a
             href={url}

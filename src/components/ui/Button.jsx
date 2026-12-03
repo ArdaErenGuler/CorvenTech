@@ -1,7 +1,7 @@
 import Icon from './Icon';
 
 const BASE =
-  'group inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-60';
+  'group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-60';
 
 // Koyu mor zeminde metin beyaz tutulur; koyu metin kontrast sınırının altında kalır.
 const VARIANTS = {
