@@ -6,7 +6,7 @@ import ContactModal from './components/modals/ContactModal';
 import Hero from './sections/Hero';
 import Systems from './sections/Systems';
 import References from './sections/References';
-import LogoMarquee from './sections/LogoMarquee';
+import KineticStrip from './sections/KineticStrip';
 import SocialMedia from './sections/SocialMedia';
 import Solutions from './sections/Solutions';
 import Packages from './sections/Packages';
@@ -25,7 +25,7 @@ export default function App() {
         <Hero />
         <Systems />
         <References />
-        <LogoMarquee />
+        <KineticStrip />
         <SocialMedia />
         <Solutions />
         <Packages />

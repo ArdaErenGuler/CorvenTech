@@ -107,6 +107,8 @@ export const sections = {
     title: 'Müşterilerimiz için yaptığımız siteler',
     description:
       'Teslim ettiğimiz ve yayında olan web siteleri. Fareyle kartın üzerine gelince sayfanın tamamı kayar; tıklayınca sitenin kendisi açılır.',
+    descriptionPinned:
+      'Teslim ettiğimiz ve yayında olan web siteleri. Aşağı kaydırdıkça siteler yan yana akar; tıklayınca sitenin kendisi açılır.',
   },
   packages: {
     icon: 'briefcase',
@@ -152,33 +154,43 @@ export const systems = [
     name: 'Yönetim Panelleri ve Raporlama',
     description:
       'İşinizi tek ekrandan yönetin: kayıtlar, ekip, yetkiler ve kendiliğinden hazırlanan raporlar. Hazır programlara sığmayan işler için, akışınıza göre kuruyoruz.',
-    visual: 'panel',
+    image: '/images/sistemler/panel.jpg',
+    imageAlt: 'Dizüstü bilgisayar ekranında grafiklerle dolu bir analiz paneli',
+    imagePosition: '50% 40%',
     size: 'large',
   },
   {
     id: 'web-siteleri',
     name: 'Kurumsal Web Siteleri',
     description: 'Markanızı anlatan, hızlı açılan ve arama motorlarında bulunan siteler.',
-    visual: 'web',
+    image: '/images/sistemler/web-sitesi.jpg',
+    imageAlt: 'Ahşap masada, ekranında bir web sitesi açık dizüstü bilgisayar ve saksı çiçeği',
+    imagePosition: '50% 72%',
   },
   {
     id: 'e-ticaret',
     name: 'E-ticaret',
     description: 'Ürünlerinizi sergileyin, siparişleri ve ödemeleri tek yerden alın.',
-    visual: 'commerce',
+    image: '/images/sistemler/e-ticaret.jpg',
+    imageAlt: 'Telefonda bir alışveriş uygulamasında ürünlere göz atan eller',
+    imagePosition: '50% 45%',
   },
   {
     id: 'her-ekrana-uyum',
     name: 'Her Ekrana Uyum',
     description: 'Telefonda, tablette ve bilgisayarda aynı rahatlıkla çalışan arayüzler.',
-    visual: 'responsive',
+    image: '/images/sistemler/her-ekrana-uyum.jpg',
+    imageAlt: 'Çalışma masasında dizüstü bilgisayar, telefon, kahve ve not defteri',
+    imagePosition: '50% 60%',
   },
   {
     id: 'otomasyon',
     name: 'Otomasyon ve Entegrasyonlar',
     description:
       'WhatsApp, e-posta, ödeme ve muhasebe gibi araçları sisteminize bağlayıp tekrar eden işleri otomatiğe alıyoruz.',
-    visual: 'flow',
+    image: '/images/sistemler/otomasyon.jpg',
+    imageAlt: 'Ekranda renkli kod satırları',
+    imagePosition: '50% 40%',
     size: 'wide',
   },
 ];

@@ -2,6 +2,7 @@ import Container from '../components/ui/Container';
 import Button from '../components/ui/Button';
 import Reveal from '../components/ui/Reveal';
 import HeroBackdrop from '../components/hero/HeroBackdrop';
+import WordReveal from '../components/ui/WordReveal';
 import { company, hero } from '../data/site';
 
 export default function Hero() {
@@ -22,9 +23,13 @@ export default function Hero() {
             {company.brandSub}
           </p>
 
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] text-balance sm:text-5xl lg:max-w-[36rem] lg:text-[4.2rem] 2xl:max-w-none">
-            {title.lead} <span className="text-accent-light">{title.highlight}</span>
-          </h1>
+          <WordReveal
+            as="h1"
+            parts={[{ text: title.lead }, { text: title.highlight, className: 'text-accent-light' }]}
+            delay={150}
+            step={70}
+            className="mt-6 block text-4xl font-extrabold leading-[1.08] text-balance sm:text-5xl lg:max-w-[36rem] lg:text-[4.2rem] 2xl:max-w-none"
+          />
 
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{description}</p>
 

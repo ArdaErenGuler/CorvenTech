@@ -1,7 +1,9 @@
+import WordReveal from './WordReveal';
+
 /**
  * Bölüm başlığı: sola dayalı, sıra numarası + ince çizgi + etiket üst satırda;
  * başlık solda, açıklama geniş ekranda sağ sütunda başlıkla aynı tabana oturur.
- * Ortalanmış rozet kalıbı bilinçli olarak kullanılmaz.
+ * Ortalanmış rozet kalıbı bilinçli olarak kullanılmaz. Başlık ekrana girince kelime kelime belirir.
  */
 export default function SectionHeader({ index, tag, title, description }) {
   return (
@@ -12,7 +14,11 @@ export default function SectionHeader({ index, tag, title, description }) {
           <span className="h-px w-8 bg-line-strong" aria-hidden="true" />
           <span className="text-muted">{tag}</span>
         </p>
-        <h2 className="mt-5 text-3xl font-extrabold text-balance sm:text-4xl lg:text-[2.6rem]">{title}</h2>
+        <WordReveal
+          as="h2"
+          parts={[{ text: title }]}
+          className="mt-5 text-3xl font-extrabold text-balance sm:text-4xl lg:text-[2.6rem]"
+        />
       </div>
 
       {description && (

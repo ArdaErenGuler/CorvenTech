@@ -38,12 +38,12 @@ Instagram görselleri ve onları üreten script'ler bu depoda değil, yan klasö
 | --- | --- |
 | Navbar | Logo, 8 bağlantı, "Bize Ulaşın" düğmesi; aktif bölüm noktayla işaretlenir, 1280px altında sağdan açılan çekmece |
 | Hero | Three.js 3D süzülen cihazlar sahnesi (2D canvas yedekli), sola dayalı başlık, WhatsApp ve "Çalışmalarımıza Bak" düğmeleri |
-| 01 Neler Geliştiriyoruz | Bento ızgarası: büyük panel/raporlama kutusu, web, e-ticaret, her ekrana uyum ve geniş otomasyon kutusu; her kutuda HTML/SVG ile çizilmiş soyut, hareketli görsel; altta "Projenizi Konuşalım" |
-| 02 Referanslar | Müşteriler için yapılan siteler; kartta sitenin tam sayfa görüntüsü: fareyle üzerine gelince sayfa baştan sona kayar, sayfa kaydıkça hafif parallaks; fareyle 3D eğilme |
-| Marka şeridi | Referanslar ve sosyal medya hesaplarından sonsuz kayan logo şeridi (`LogoMarquee`) |
+| 01 Neler Geliştiriyoruz | Fotoğraflı bento ızgarası: büyük panel/raporlama kutusu, web, e-ticaret, her ekrana uyum ve geniş otomasyon kutusu. Fotoğraf ekrana girince perde açılır gibi belirir, fareyle yakınlaşır; altta "Projenizi Konuşalım" |
+| 02 Referanslar | Geniş ekranda yatay vitrin: bölüm ekrana sabitlenir, aşağı kaydırdıkça büyük site kartları sola akar ve her kartın içinde sitenin tam sayfa görüntüsü baştan sona kayar; altta ilerleme çizgisi. Telefonda, kısa ekranda ve hareket azaltma tercihinde kart ızgarası (fareyle üzerine gelince sayfa kayar, hafif parallaks) |
+| Yazı şeridi | Ekran boyu iki sıra dev yazı (hizmet adları), zıt yönlere sonsuz kayar; sayfa kaydırıldıkça hızlanır ve yön değiştirir (`KineticStrip`) |
 | 03 Sosyal Medya | Yönettiğimiz Instagram hesapları; logolu kartvizit kartları (geniş ekranda dörtlü sıra), fareyle hafif 3D eğilme |
 | 04 Çözümlerimiz | 8 hizmet (yazılım + sosyal medya), iki sütunlu çizgili liste |
-| 05 Paketler | Web, Sosyal Medya ve birleşik paket; fiyat yazılmaz, teklif düğmesiyle iletişime yönlendirir |
+| 05 Paketler | Web, Sosyal Medya ve birleşik paket; geniş kartlar kaydırdıkça deste gibi üst üste biner (öndeki küçülüp kararır). Fiyat yazılmaz, teklif düğmesiyle iletişime yönlendirir |
 | 06 Süreç | 4 adımlı zaman çizgisi: sayfa kaydıkça çizgi dolar, adımlar sırayla yanar (dar ekranda dikey) |
 | 07 Hakkımızda | Kısa tanıtım ve kurucu satırları (fotoğraf, LinkedIn, GitHub) |
 | 08 İletişim | WhatsApp, e-posta ve Instagram satırları |
@@ -87,7 +87,8 @@ Nötr siyah tema: siyah zemin (mor tonsuz), beyaz başlıklar ve ana düğmeler,
 - **Bölüm ayrımı:** dönüşümlü açık/koyu şerit yok; bölümler üstlerindeki tek saç teli çizgiyle ayrılır. Izgara ayraçları hücre kenarlığıyla çizilir (ebeveyn zemini + `gap-px` yöntemi giriş animasyonuyla çakışır).
 - **Arka plan:** yukarıdan aşağı sönümlenen ince nokta ızgarası.
 - **Ana düğme** beyazdır, üzerine gelince mora döner; ikincil düğme koyu gridir.
-- **Vitrin efektleri** (`index.css` sonundaki blok): bento görsellerinin `bento-*` animasyonları (kutu ekrandan çıkınca `.bento-paused` ile durur), fareyi izleyen ışık (`.spotlight` sınıfı; konum `src/hooks/useSpotlight.js` ile tek dinleyiciden yazılır, yalnızca fareli cihazlarda), kayan logo şeridi (`.marquee-track`), referans önizlemelerinin kayması ve parallaksı, süreç zaman çizgisi (`--progress`). Hepsi hareket azaltma tercihinde durur.
+- **Vitrin efektleri:** bölüm başlıkları ve hero başlığı kelime kelime belirir (`components/ui/WordReveal.jsx`); bento fotoğrafları perde açılır gibi gelir; fareyi izleyen ışık (`.spotlight` sınıfı, `index.css` sonu; konum `src/hooks/useSpotlight.js` ile tek dinleyiciden yazılır, yalnızca fareli cihazlarda); dev yazı şeridi; referans vitrini; paket destesi; süreç zaman çizgisi (`--progress`). Hepsi hareket azaltma tercihinde durur ya da sade hâline döner.
+- **Not:** Windows'ta "Animasyon efektleri" kapalıysa tarayıcı hareket azaltma bildirir; bu efektlerin hiçbiri oynamaz (vitrin yerine ızgara görünür). Denemek için Ayarlar → Erişilebilirlik → Görsel efektler → Animasyon efektleri açılmalı.
 
 ## Klasör yapısı
 
@@ -98,12 +99,11 @@ src/
 ├── hooks/                  # useInView, useActiveSection, useScrolled, useFocusTrap, useTilt, useSpotlight
 ├── components/
 │   ├── layout/             # Navbar, MobileDrawer, Footer
-│   ├── ui/                 # Button, Badge, Chip, Modal, Toast, Section, SectionHeader, Icon, Logo, Reveal
+│   ├── ui/                 # Button, Badge, Chip, Modal, Toast, Section, SectionHeader, Icon, Logo, Reveal, WordReveal
 │   ├── cards/              # FounderCard, ContactCard
 │   ├── modals/             # ContactModal
-│   ├── bento/              # BentoVisuals: "Neler geliştiriyoruz" kutularındaki hareketli görseller
 │   └── hero/               # HeroBackdrop (2D/3D geçişi), HeroCanvas (2D), heroScene.js (Three.js)
-├── sections/               # Hero, Systems, References, LogoMarquee, SocialMedia, Solutions, Packages, Process, About, Contact
+├── sections/               # Hero, Systems, References, KineticStrip, SocialMedia, Solutions, Packages, Process, About, Contact
 ├── utils/initials.js       # Logo yoksa gösterilen baş harf monogramı
 ├── entry-server.jsx        # Önrender girişi (scripts/prerender.mjs kullanır)
 ├── App.jsx
@@ -115,9 +115,10 @@ src/
 Metinlerin tamamı `src/data/site.js` içindedir; bileşenlere dokunmadan düzenlenebilir.
 
 - **Paket:** `packages` dizisine bir nesne ekleyin. Sitede fiyat yayınlanmaz; `items` kapsamı, `footnote` ise bakım/çalışma biçimini anlatır. Fiyat metni `sections.packages.note` içindedir.
-- **Yeni referans:** `references` dizisine `{ id, name, category, location?, domain, url, image?, preview? }` ekleyin; ızgara ve marka şeridi kendiliğinden büyür. `domain` punycode adresin okunur hâlidir. `image` sitenin ana sayfa görüntüsüdür (3D sahnede de kullanılır): `public/images/referanslar/` içine 1200×750 JPEG (≈100 KB). `preview` tam sayfa görüntüsüdür (kartta kayan önizleme): `public/images/referanslar/tam/` içine 800 px genişlikte, 800×2625 JPEG (≈150–250 KB). `preview` yoksa kartta `image` durur.
+- **Yeni referans:** `references` dizisine `{ id, name, category, location?, domain, url, image?, preview? }` ekleyin; ızgara kendiliğinden büyür. `domain` punycode adresin okunur hâlidir. `image` sitenin ana sayfa görüntüsüdür (3D sahnede de kullanılır): `public/images/referanslar/` içine 1200×750 JPEG (≈100 KB). `preview` tam sayfa görüntüsüdür (kartta kayan önizleme): `public/images/referanslar/tam/` içine 800 px genişlikte, 800×2625 JPEG (≈150–250 KB). `preview` yoksa kartta `image` durur.
 - **Yeni sosyal medya hesabı:** `socialAccounts` dizisine `{ id, name, category, platform, handle, url, logo? }` ekleyin. `logo` markanın logosu ya da profil fotoğrafıdır: `public/images/sosyal/` içine kare (en az 128×128) PNG/JPG koyup yolunu yazın (örn. `/images/sosyal/abn-marble.jpg`; mevcutlar Instagram profil fotoğraflarıdır, 150×150). Logo yoksa kartta marka adının baş harfleri görünür.
-- **Yeni bento kutusu:** `systems` dizisine `{ id, name, description, visual, size? }` ekleyin. `visual` kutunun hareketli görselidir: `panel`, `web`, `commerce`, `responsive` ya da `flow`; yenisi `src/components/bento/BentoVisuals.jsx` içine bileşen olarak eklenip `VISUALS` nesnesine yazılır. `size`: `large` (2×2), `wide` (2 sütun) ya da boş (1×1). Görseller soyuttur; gerçek müşteri verisi ya da ürün gibi sunulmaz.
+- **Yeni bento kutusu:** `systems` dizisine `{ id, name, description, image, imageAlt, imagePosition?, size? }` ekleyin. Fotoğrafı `public/images/sistemler/` içine koyun (geniş kutular 1400 px, diğerleri 1000 px genişlikte, ≈60–150 KB JPEG). `imagePosition` kırpmada odak noktasıdır (CSS `object-position`, ör. `'50% 40%'`). `size`: `large` (2×2), `wide` (2 sütun) ya da boş (1×1).
+- **Fotoğraf kaynağı:** `public/images/sistemler/` içindekiler Unsplash'tandır (Unsplash lisansı: ücretsiz, ticari kullanım serbest, kaynak gösterme zorunlu değil). Unsplash kimlikleri: panel `JKUTrJ4vK00`, web-sitesi `iq2RzBMj-Wg`, e-ticaret `Iywgu-a_eCs`, her-ekrana-uyum `cckf4TsHAuw`, otomasyon `4hbJ-eymZ1o`.
 - **Ekip fotoğrafı:** Görseli `public/images/ekip/` klasörüne koyup ilgili kişinin `photo` alanına yolunu yazın (örn. `/images/ekip/arda-eren-guler.jpg`). Fotoğraf yoksa baş harfler gösterilir.
 - **İletişim:** `company.email`, `company.instagram` ve `company.whatsapp` alanları; iletişim bölümü, pencere ve footer `contactChannels` listesini kullanır. WhatsApp bağlantısı wa.me biçiminde ülke kodlu ve boşluksuz yazılır. **Numara sitede yazı olarak gösterilmez**, yalnızca bağlantının içinde durur; satırda numara yerine çağrı metni (`value`) görünür, footer ise `shortLabel` alanını kullanır.
 - **İkonlar:** `src/components/ui/Icon.jsx` içindeki `PATHS` nesnesine yeni ikon eklenebilir.
