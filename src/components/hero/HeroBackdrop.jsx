@@ -69,7 +69,8 @@ export default function HeroBackdrop() {
       )}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 size-full opacity-50 transition-opacity ease-out md:opacity-100"
+        // Tuval opak (bloom için); alt kenarı maskeyle sayfa zeminine karışır.
+        className="absolute inset-0 size-full opacity-70 transition-opacity ease-out [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] md:opacity-100"
         style={{ transitionDuration: `${FADE_MS}ms`, ...(ready ? null : { opacity: 0 }) }}
       />
     </div>

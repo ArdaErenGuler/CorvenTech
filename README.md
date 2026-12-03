@@ -57,8 +57,10 @@ Bu yüzden bileşenler render sırasında `window`/`document` kullanmamalı; tar
 ## Hero 3D sahnesi
 
 - `src/components/hero/HeroBackdrop.jsx`: sayfa 2D `HeroCanvas` ile açılır; tarayıcı boşa çıkınca `heroScene.js` (Three.js) ayrı parça olarak yüklenir ve 3D sahne üstüne yumuşakça geçer.
-- `src/components/hero/heroScene.js`: çekirdek, yörüngeler, izler ve toz. Yörüngelerin boyutu, eğimi ve hızı dosyanın başındaki `ORBITS` listesinde.
+- `src/components/hero/heroScene.js`: ışık kıran cam küre (gökkuşağı yansımalı), içinde parlayan çekirdek, tel kafes, yörüngeler, iz bırakan düğümler ve toz; bloom ile ışıma. Açılışta kameraya yaklaşarak belirir, sayfa kaydıkça kamera çekirdeğe ilerler, fareyle eğilir. Yörüngelerin boyutu, eğimi ve hızı dosyanın başındaki `ORBITS` listesinde; ekran genişliğine göre yerleşim `resize()` içinde.
+- Tuval opak çizilir (bloom şeffaf zeminde güvenilir değil); zemin rengi `--color-ink`, alt kenar maskeyle sayfaya karışır.
 - Hareket azaltma tercihi, veri tasarrufu modu, 2 çekirdekli cihazlar ve WebGL olmayan tarayıcılarda 2D sürüm kalır. Bölüm ekrandan çıkınca ya da sekme gizlenince animasyon durur.
+- **Windows'ta "Animasyon efektleri" kapalıysa** tarayıcı hareket azaltma bildirir ve 3D görünmez. Test için adrese `?3d=1` ekleyin (ör. `http://localhost:4173/?3d=1`).
 
 ## Tasarım sistemi
 

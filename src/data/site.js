@@ -324,6 +324,24 @@ export const references = [
     url: 'https://www.xn--bircanpetkuafr-7pb.com.tr/',
     image: '/images/referanslar/bircan-pet-kuafor.jpg',
   },
+  {
+    id: 'kirik-zeytin',
+    name: 'Kırık Zeytin',
+    category: 'Zeytinyağı Tesisi',
+    location: 'İzmir',
+    domain: 'kirikzeytin.net',
+    url: 'https://www.kirikzeytin.net/',
+    image: '/images/referanslar/kirik-zeytin.jpg',
+  },
+  {
+    id: 'atilgan-rent-a-car',
+    name: 'Atılgan Rent a Car',
+    category: 'Araç Kiralama',
+    location: 'Tokat',
+    domain: 'atlarackiralama.com',
+    url: 'https://atlarackiralama.com/',
+    image: '/images/referanslar/atilgan-rent-a-car.jpg',
+  },
 ];
 
 /**
