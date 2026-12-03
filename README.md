@@ -65,7 +65,7 @@ Bu yüzden bileşenler render sırasında `window`/`document` kullanmamalı; tar
 
 ## Tasarım sistemi
 
-Siyah, beyaz ve mor dengeli tema: tek renk öne çıkmasın diye bölümler dönüşümlü zeminlerde ilerler. Hero, Referanslar, Çözümler ve Hakkımızda koyu; Sistemler, Sosyal Medya ve Süreç açık; İletişim mor. Ton `<Section tone="dark" | "light" | "accent">` ile seçilir; `src/index.css` içindeki `.tone-light` ve `.tone-accent` sınıfları aşağıdaki renk değişkenlerini o bölüm için yeniden tanımlar, bileşenler aynı sınıfları kullanmaya devam eder. Aşağıdaki tablo varsayılan (koyu) değerlerdir; mor yalnızca vurgu (vurgulu kelime, ikon, bağlantı, etkin durum). Griler nötrdür. Tokenlar `src/index.css` içindeki `@theme` bloğunda; tema yalnızca bu değerlerle değişir, bileşenlerde ayrı renk yazılmaz:
+Nötr siyah tema: siyah zemin (mor tonsuz), beyaz başlıklar ve ana düğmeler, mor yalnızca vurgu (vurgulu kelime, ikon, bağlantı, etkin durum). Griler nötrdür. Tokenlar `src/index.css` içindeki `@theme` bloğunda; tema yalnızca bu değerlerle değişir, bileşenlerde ayrı renk yazılmaz:
 
 | Token | Değer | Kullanım |
 | --- | --- | --- |

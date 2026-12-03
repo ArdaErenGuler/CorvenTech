@@ -92,7 +92,7 @@ function Showcase({ header }) {
     <section
       id="referanslar"
       ref={sectionRef}
-      className="relative"
+      className="relative border-t border-line"
       style={height ? { height: `${height}px` } : undefined}
     >
       <div className="sticky top-0 flex h-screen flex-col overflow-hidden pt-24 pb-8">
@@ -208,7 +208,7 @@ function Grid({ header }) {
   const layerRef = useParallax();
 
   return (
-    <section id="referanslar" className="relative py-20 md:py-28">
+    <section id="referanslar" className="relative border-t border-line py-20 md:py-28">
       <Container>
         {header}
 

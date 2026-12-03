@@ -105,7 +105,7 @@ export default function Process() {
   const [ref, active] = useTimeline(process.length);
 
   return (
-    <Section id="surec" tone="light">
+    <Section id="surec">
       <Reveal>
         <SectionHeader index="05" tag={tag} title={title} description={description} />
       </Reveal>

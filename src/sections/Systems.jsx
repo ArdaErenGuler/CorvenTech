@@ -78,7 +78,7 @@ export default function Systems() {
   const { openModal } = useUI();
 
   return (
-    <Section id="sistemler" tone="light">
+    <Section id="sistemler" divider={false}>
       <Reveal>
         <SectionHeader index="01" tag={tag} title={title} description={description} />
       </Reveal>

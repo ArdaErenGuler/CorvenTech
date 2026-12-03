@@ -8,7 +8,7 @@ export default function Contact() {
   const { tag, title, description } = sections.contact;
 
   return (
-    <Section id="iletisim" tone="accent">
+    <Section id="iletisim">
       <Reveal>
         <SectionHeader index="07" tag={tag} title={title} description={description} />
       </Reveal>
