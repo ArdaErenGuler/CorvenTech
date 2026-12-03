@@ -61,7 +61,6 @@ export const navLinks = [
   { label: 'Referanslar', href: '#referanslar' },
   { label: 'Sosyal Medya', href: '#sosyal-medya' },
   { label: 'Çözümler', href: '#cozumlerimiz' },
-  { label: 'Paketler', href: '#paketler' },
   { label: 'Süreç', href: '#surec' },
   { label: 'Hakkımızda', href: '#hakkimizda' },
   { label: 'İletişim', href: '#iletisim' },
@@ -110,15 +109,6 @@ export const sections = {
     descriptionPinned:
       'Teslim ettiğimiz ve yayında olan web siteleri. Aşağı kaydırdıkça siteler yan yana akar; tıklayınca sitenin kendisi açılır.',
   },
-  packages: {
-    icon: 'briefcase',
-    tag: 'Paketler',
-    title: 'Nasıl çalışmak istersiniz?',
-    description:
-      'Web sitesi, sosyal medya yönetimi ya da ikisi bir arada. Aşağıdakiler en sık tercih edilen çalışma biçimleri; içerik işinize göre değişebilir.',
-    // Fiyat sitede yayınlanmaz; paket içeriği işe göre değiştiği için rakam iletişimde paylaşılır.
-    note: 'Paket içerikleri her işte değiştiği için fiyatı sitede yayınlamıyoruz. Ne yapmak istediğinizi yazın, size özel paketi ve fiyatı birlikte belirleyelim.',
-  },
   process: {
     icon: 'git-branch',
     tag: 'Süreç',
@@ -155,8 +145,8 @@ export const systems = [
     description:
       'İşinizi tek ekrandan yönetin: kayıtlar, ekip, yetkiler ve kendiliğinden hazırlanan raporlar. Hazır programlara sığmayan işler için, akışınıza göre kuruyoruz.',
     image: '/images/sistemler/panel.jpg',
-    imageAlt: 'Dizüstü bilgisayar ekranında grafiklerle dolu bir analiz paneli',
-    imagePosition: '50% 40%',
+    imageAlt: 'Dizüstü bilgisayar ekranında satış grafikleri ve özet kartları olan bir yönetim paneli',
+    imagePosition: '60% 35%',
     size: 'large',
   },
   {
@@ -351,77 +341,38 @@ export const socialAccounts = [
   },
 ];
 
-/**
- * Hizmet paketleri. Şirket kuruluşu tamamlanana kadar sitede fiyat yayınlanmaz;
- * paketler yalnızca kapsamı anlatır, rakam iletişim üzerinden paylaşılır.
- */
-export const packages = [
-  {
-    id: 'web',
-    icon: 'layout',
-    name: 'Web Paketi',
-    tagline: 'Çok sayfalı kurumsal web sitesi',
-    items: [
-      'Çok sayfalı, mobil uyumlu kurumsal site',
-      'Alan adı, hosting ve kurumsal e-posta kurulumu',
-      'Arama motorları için temel düzenlemeler',
-      'İçerik paneli: yazıyı ve görseli kendiniz değiştirirsiniz',
-      'Google İşletme Profili bağlantısı',
-    ],
-    footnote: 'Kurulum tek seferlik; site yayına girdikten sonra aylık bakım ve güncellemeyle devam eder.',
-  },
-  {
-    id: 'sosyal-medya',
-    icon: 'instagram',
-    name: 'Sosyal Medya Paketi',
-    tagline: 'Hesabınızı biz yönetelim',
-    items: [
-      'Ayda 5 gönderi tasarımı ve paylaşımı',
-      'Ayda 5 fotoğraf / görsel üretimi',
-      'İki günde bir 4 hikâye taslağı',
-      'İçerik takvimi ve paylaşım saatleri',
-      'Profil düzeni: biyografi, öne çıkanlar, kategori',
-      'Aylık erişim ve etkileşim raporu',
-    ],
-    footnote: 'Aylık çalışır. Gönderi ve hikâye sayısı işinize göre artırılabilir.',
-  },
-  {
-    id: 'web-sosyal-medya',
-    icon: 'layers',
-    name: 'Web + Sosyal Medya',
-    tagline: 'İkisi bir arada, tek elden',
-    featured: true,
-    items: [
-      'Web paketinin tamamı',
-      'Sosyal medya paketinin tamamı',
-      'Sitede ve sosyal medyada tek görsel dil',
-      'Tek ekip, tek muhatap',
-      'Önceliklendirilmiş destek',
-    ],
-    footnote: 'Siteyi yapan ekip sosyal medyayı da yürüttüğü için iki tarafın dili birbirini tutar.',
-  },
-];
-
 export const process = [
   {
     icon: 'search',
     title: 'Dinliyoruz',
     description: 'Ne istediğinizi ve ürünü kimin kullanacağını birlikte konuşup netleştiriyoruz.',
+    image: '/images/surec/dinliyoruz.jpg',
+    imageAlt: 'Kanepede karşılıklı oturmuş, dizüstü bilgisayarın başında proje konuşan iki kişi',
+    imagePosition: '50% 40%',
   },
   {
     icon: 'pen-tool',
     title: 'Planlıyoruz',
     description: 'Kod yazmaya başlamadan önce ekranları ve sistemin nasıl çalışacağını birlikte belirliyoruz.',
+    image: '/images/surec/planliyoruz.jpg',
+    imageAlt: 'Kâğıda kalemle uygulama ekranlarının taslağını çizen bir el',
+    imagePosition: '50% 50%',
   },
   {
     icon: 'code',
     title: 'Geliştiriyoruz',
     description: 'Projeyi adım adım geliştiriyor, her aşamayı test edip size gösteriyoruz.',
+    image: '/images/surec/gelistiriyoruz.jpg',
+    imageAlt: 'Karanlık odada iki ekranda kod yazan bir geliştirici',
+    imagePosition: '45% 40%',
   },
   {
     icon: 'rocket',
     title: 'Yayına Alıyoruz',
     description: 'Projeyi yayına alıyor, sonrasında da güncelleme ve destekle yanınızda oluyoruz.',
+    image: '/images/surec/yayina-aliyoruz.jpg',
+    imageAlt: 'Masada aynı web sitesini gösteren dizüstü bilgisayar ve telefon',
+    imagePosition: '50% 55%',
   },
 ];
 

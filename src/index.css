@@ -172,9 +172,57 @@
 }
 
 /* ==========================================================================
+   BÖLÜM TONLARI
+   Sayfa tek renge yaslanmasın diye bölümler koyu, açık ve mor zeminler arasında dönüşümlü ilerler.
+   Ton sınıfı renk değişkenlerini o bölüm için yeniden tanımlar; bileşenler aynı sınıfları (bg-ink,
+   text-heading, border-line…) kullanmaya devam eder. Kullanım: <Section tone="light" | "accent">.
+   ========================================================================== */
+.tone-light {
+  --color-ink: #f3f2f7;
+  --color-ink-soft: #ffffff;
+  --color-surface: #ebe9f1;
+  --color-surface-2: #e4e1ec;
+  --color-surface-hover: #dcd8e6;
+  --color-heading: #0a0a0b;
+  --color-body: #27272a;
+  --color-muted: #52525b;
+  --color-dim: #71717a;
+  /* Açık zeminde küçük mor metin okunabilsin diye vurgu bir ton koyulur */
+  --color-accent-light: #6d28d9;
+  --color-accent-dark: #5b21b6;
+  --color-accent-subtle: rgb(124 58 237 / 0.1);
+  --color-line: rgb(10 10 11 / 0.1);
+  --color-line-strong: rgb(10 10 11 / 0.18);
+  --color-line-accent: rgb(124 58 237 / 0.45);
+  color-scheme: light;
+  background-color: var(--color-ink);
+  color: var(--color-body);
+}
+.tone-accent {
+  --color-ink: #24095a;
+  --color-ink-soft: #2e0f6e;
+  --color-surface: #381681;
+  --color-surface-2: #411d92;
+  --color-surface-hover: #4b25a3;
+  --color-heading: #ffffff;
+  --color-body: #ede9fe;
+  --color-muted: #c4b5fd;
+  --color-dim: #a78bfa;
+  --color-accent: #a78bfa;
+  --color-accent-light: #ddd6fe;
+  --color-accent-dark: #8b5cf6;
+  --color-line: rgb(255 255 255 / 0.16);
+  --color-line-strong: rgb(255 255 255 / 0.26);
+  --color-line-accent: rgb(221 214 254 / 0.6);
+  background-color: var(--color-ink);
+  background-image: radial-gradient(60rem 30rem at 85% 0%, rgb(139 92 246 / 0.35), transparent 70%);
+  color: var(--color-body);
+}
+
+/* ==========================================================================
    VİTRİN EFEKTLERİ
    Sakin temel tasarımın üstüne bilinçli eklenen katman. Burada yalnızca fareyi izleyen ışık durur;
-   diğer hareketler (başlıklar, fotoğraflar, yazı şeridi, vitrin, deste) bileşenlerin içindedir.
+   diğer hareketler (başlıklar, fotoğraflar, vitrin, süreç) bileşenlerin içindedir.
    ========================================================================== */
 
 /* --- Fareyi izleyen ışık: imlecin altında yumuşak mor ışık ve parlayan kenar ---

@@ -40,7 +40,7 @@ export default function SocialMedia() {
   const tilt = useTilt();
 
   return (
-    <Section id="sosyal-medya">
+    <Section id="sosyal-medya" tone="light">
       <Reveal>
         <SectionHeader index="03" tag={tag} title={title} description={description} />
       </Reveal>

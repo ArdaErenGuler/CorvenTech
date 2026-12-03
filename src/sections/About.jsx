@@ -10,7 +10,7 @@ export default function About() {
   return (
     <Section id="hakkimizda">
       <Reveal>
-        <SectionHeader index="07" tag={tag} title={title} description={description} />
+        <SectionHeader index="06" tag={tag} title={title} description={description} />
       </Reveal>
 
       {/* İki kişi: sm ve üstünde iki sütun, dar ekranda alt alta. Dikey ayraç yalnızca iki sütunda çizilir. */}
