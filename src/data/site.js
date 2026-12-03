@@ -1,6 +1,6 @@
 /**
  * CorvenTech — site içerik modeli
- * Tüm metinler, girişimler, çözümler ve ekip bilgileri burada tutulur; bileşenler yalnızca bu veriyi render eder.
+ * Tüm metinler, sistemler, çözümler ve ekip bilgileri burada tutulur; bileşenler yalnızca bu veriyi render eder.
  * `icon` alanları components/ui/Icon.jsx içindeki ikon adlarından biri olmalıdır.
  */
 
@@ -12,7 +12,7 @@ export const company = {
   brandSub: 'Yazılım & Girişim',
   motto: 'Fikirden koda, koddan ürüne.',
   description:
-    'Kendi girişimlerini geliştiren iki kişilik ekip. İşletmelere web, mobil ve sosyal medya yönetimi hizmeti veriyoruz.',
+    'İki kişilik yazılım ekibi. İşletmelere web sitesi, yönetim paneli ve sosyal medya yönetimi hizmeti veriyoruz.',
   email: 'corventech1@gmail.com',
   instagram: { handle: '@corventech.tr', url: 'https://www.instagram.com/corventech.tr/' },
   // Numara sitede yazı olarak gösterilmez, yalnızca bu bağlantının içinde durur.
@@ -57,7 +57,7 @@ export const contactChannels = [
 
 // Sekiz bağlantı dar masaüstünde taşmasın diye etiketler kısa tutulur.
 export const navLinks = [
-  { label: 'Girişimler', href: '#girisimlerimiz' },
+  { label: 'Sistemler', href: '#sistemler' },
   { label: 'Referanslar', href: '#referanslar' },
   { label: 'Sosyal Medya', href: '#sosyal-medya' },
   { label: 'Çözümler', href: '#cozumlerimiz' },
@@ -73,19 +73,19 @@ export const hero = {
     highlight: 'tek ekipten',
   },
   description:
-    'Kurumsal web sitesi, işletme paneli ve sosyal medya yönetimi. Kendi ürünlerimizi geliştirirken edindiğimiz deneyimle işletmenizin dijital işlerini baştan sona üstleniyoruz.',
+    'Kurumsal web sitesi, işletme paneli ve sosyal medya yönetimi. Tasarımdan yayına, yayından bakıma kadar işletmenizin dijital işlerini baştan sona üstleniyoruz.',
   // Birincil düğme ziyaretçiyi doğrudan konuşmaya taşır; ikincisi yapılan işlere götürür.
   primaryCta: { label: "WhatsApp'tan Yaz", href: company.whatsapp.url, external: true },
   secondaryCta: { label: 'Çalışmalarımıza Bak', href: '#referanslar' },
 };
 
 export const sections = {
-  ventures: {
-    icon: 'layers',
-    tag: 'Girişimlerimiz',
-    title: 'Kendi geliştirdiğimiz ürünler',
+  systems: {
+    icon: 'layout',
+    tag: 'Neler Geliştiriyoruz',
+    title: 'İşletmenize özel paneller ve sistemler',
     description:
-      'Fikrinden yayına kadar kendi geliştirdiğimiz ürünler. Sitelerini ziyaret edebilir, detaylarına göz atabilirsiniz.',
+      'Hazır programlara sığmayan işler için, işinizin akışına göre kurduğumuz yönetim sistemleri. Ekranlar örnek arayüzdür; her proje ihtiyaca göre şekillenir.',
   },
   socialMedia: {
     icon: 'instagram',
@@ -99,7 +99,7 @@ export const sections = {
     tag: 'Çözümlerimiz',
     title: 'Neler yapıyoruz?',
     description:
-      'Kendi ürünlerimizi geliştirirken edindiğimiz deneyimi, işletmenize uygun çözümlere dönüştürüyoruz.',
+      'İhtiyacınızı dinliyor, işinize uygun yazılım ve sosyal medya çözümlerini kuruyoruz.',
   },
   references: {
     icon: 'globe',
@@ -128,7 +128,7 @@ export const sections = {
     tag: 'Ekibimiz',
     title: 'Hakkımızda',
     description:
-      'CorvenTech, kendi girişimlerini geliştiren iki kişilik bir ekip. Fikirleri, insanların gerçekten kullanacağı çalışan ürünlere dönüştürüyoruz.',
+      'CorvenTech, iki kişilik bir yazılım ekibi. İşletmelerin web sitesini, panelini ve sosyal medyasını kuruyor, yayına aldıktan sonra da yanlarında kalıyoruz.',
   },
   contact: {
     icon: 'mail',
@@ -142,99 +142,43 @@ export const sections = {
 };
 
 /**
- * Kendi geliştirdiğimiz ürünler. Müşteriler için yapılan web siteleri burada değil,
- * `references` dizisinde durur.
- * Satırda: category, name, description ve url.
- * Detay penceresinde: tagline, longDescription, platform, status, modules ve stack.
- * `linkLabel` verilmezse detay penceresindeki düğme "Siteyi Ziyaret Et" yazar.
+ * "Neler geliştiriyoruz" bölümündeki sistem türleri. Kartın üstündeki ekran, `mock` alanındaki
+ * örnek arayüzdür (src/components/mocks/SystemMocks.jsx); gerçek bir müşteriyi ya da ürünü temsil etmez.
+ * Yeni kart için diziye nesne ekleyip `mock` olarak mevcut arayüzlerden birini seçin:
+ * 'dashboard' | 'calendar' | 'inventory' | 'pipeline'.
  */
-export const ventures = [
+export const systems = [
   {
-    id: 'gulerdepo',
-    name: 'GülerDepo',
-    category: 'Stok ve Envanter Yönetimi',
-    tagline: 'İşletmeye özel stok, maliyet ve harcama takibi',
+    id: 'yonetim-paneli',
+    name: 'İşletme Yönetim Paneli',
     description:
-      'İşletmelerin stokunu, maliyetini ve günlük harcamalarını takip ettiği web uygulaması. Finans ve avukat modülleri de içeriyor.',
-    longDescription:
-      'GülerDepo, işletmelerin stok, maliyet ve harcamalarını tek yerden takip etmesi için geliştirildi. Her işletme kendi paneline kullanıcı adı ve şifreyle girer. Panel telefona da uyumludur; sahada hızlıca stok düşülebilir.',
-    icon: 'package',
-    platform: 'Web paneli (mobil uyumlu)',
-    status: 'Yayında',
-    modules: [
-      { name: 'Maliyet hesabı', description: 'Her ürünün kilo, metre ya da adet başına maliyetini hesaplar.' },
-      { name: 'Günlük harcama raporu', description: 'Seçilen günün bütün harcamalarını ve toplam tutarı tek ekranda gösterir.' },
-      { name: 'Geçmiş tarihli kayıt', description: 'Unutulan günlerin alış ve kullanım kayıtları sonradan doğru tarihle girilebilir.' },
-      { name: 'Telefondan hızlı işlem', description: 'Birden fazla ürün tek tuşla stoktan düşülebilir.' },
-    ],
-    stack: ['PHP', 'MySQL', 'Bootstrap'],
-    url: 'https://www.gulerdepo.com',
+      'Siparişlerinizi, müşterilerinizi ve satışlarınızı tek ekrandan izleyin. Günlük ve aylık raporlar kendiliğinden hazırlansın.',
+    features: ['Satış ve sipariş takibi', 'Otomatik raporlar', 'Kullanıcı ve yetki yönetimi'],
+    mock: 'dashboard',
   },
   {
-    id: 'dersmate',
-    name: 'dersmate',
-    category: 'Öğrenci Sosyal Ağı',
-    tagline: 'Öğrencilerin buluştuğu, paylaştığı ve birbirine yardım ettiği sosyal ağ',
+    id: 'randevu-sistemi',
+    name: 'Randevu ve Rezervasyon Sistemi',
     description:
-      'Öğrenciler için sosyal ağ ve forum. Soru sorulur, kaynak paylaşılır, arkadaş edinilir; bilen öğrenci bilmeyene konuyu anlatır.',
-    longDescription:
-      'dersmate, öğrencileri aynı yerde buluşturan bir sosyal ağ. Öğrenciler toplulukta soru sorar, kaynak ve deneyim paylaşır, yeni arkadaşlar edinip sohbet eder. Bir konuda zorlanan öğrenci, o konuyu bilen başka bir öğrenciyle buluşup konuyu ondan dinleyebilir. Şimdilik YKS (TYT ve AYT) öğrencilerine odaklanıyor.',
-    icon: 'graduation',
-    platform: 'Web (mobil uygulama yakında)',
-    status: 'Yayında',
-    modules: [
-      { name: 'Topluluk (forum)', description: 'Sınav, soru ve kaynak gibi başlıklarda öğrenciler yazışır ve birbirine yardım eder.' },
-      { name: 'Keşfet', description: 'Derse, konuya ya da üniversiteye göre diğer öğrenciler bulunur.' },
-      { name: 'Sohbet', description: 'Arkadaş olunan öğrencilerle birebir mesajlaşılır.' },
-      { name: 'Birbirine ders anlatma', description: 'Bir konuyu bilen öğrenci, o konuda zorlanan arkadaşına anlatır.' },
-    ],
-    stack: ['React', 'Vite', 'Tailwind CSS', '.NET 8', 'PostgreSQL', 'Redis', 'SignalR'],
-    url: 'https://www.dersmate.com',
+      'Müşterileriniz boş saatleri görüp internetten randevu alsın. Takvim, personel planı ve hatırlatmalar tek yerde dursun.',
+    features: ['Online randevu', 'Personel ve takvim planı', 'Randevu hatırlatmaları'],
+    mock: 'calendar',
   },
   {
-    id: 'sigorta-paneli',
-    name: 'Sigorta Acentesi Paneli',
-    category: 'Poliçe Takip Paneli',
-    tagline: 'Poliçe yenilemelerini kaçırmayan, acenteye özel takip paneli',
+    id: 'stok-takibi',
+    name: 'Stok ve Depo Takibi',
     description:
-      'Sigorta acenteleri için müşteri, araç ve poliçe kayıtlarını tutan, yenileme tarihi yaklaşanları renkli uyarılarla gösteren web paneli.',
-    longDescription:
-      'Sigorta acentesi için geliştirdiğimiz bu panel, müşterileri, araçları, konut ve işyeri adreslerini ve poliçeleri tek yerde toplar. Yenileme tarihi yaklaşan ya da geçen poliçeler ana ekranda renkli olarak görünür; müşteriye tek tuşla WhatsApp hatırlatması gönderilir. Telefondan uygulama gibi açılır. Panel acenteye özeldir; giriş yapmak gerekir.',
-    icon: 'briefcase',
-    platform: 'Web paneli (telefona yüklenebilir)',
-    status: 'Kullanımda',
-    modules: [
-      { name: 'Yenileme uyarıları', description: 'Süresi geçen, 15 ve 30 gün içinde bitecek poliçeler renklerle ayrılır; menüde sayaç görünür.' },
-      { name: 'Müşteri ve araç kaydı', description: 'Bir müşteriye birden fazla araç ve adres bağlanır; ruhsat fotoğrafı telefondan eklenir.' },
-      { name: 'WhatsApp hatırlatma', description: 'Müşterinin yanındaki hazır mesajla tek tuşla hatırlatma gönderilir.' },
-      { name: 'Raporlar ve yedek', description: 'Yıllık poliçe, prim ve yenileme raporları alınır; kayıtlar tek tuşla ZIP olarak yedeklenir.' },
-    ],
-    stack: ['PHP 8', 'MySQL', 'Bootstrap'],
+      'Ürün giriş ve çıkışlarını kaydedin, azalan ürünler için uyarı alın. Deponuzda ne olduğunu her an bilin.',
+    features: ['Barkodla ürün girişi', 'Kritik stok uyarısı', 'Depo ve şube bazında takip'],
+    mock: 'inventory',
   },
   {
-    id: 'siteflowtr',
-    name: 'SiteFlowTR',
-    category: 'Site Yönetim Paneli',
-    tagline: 'Web sitenizi kod yazmadan düzenleyin',
+    id: 'teklif-musteri-takibi',
+    name: 'Teklif ve Müşteri Takibi',
     description:
-      'Var olan bir web sitesini tarayıcıdan düzenlemeye yarayan panel. Yazılar, görseller, SEO ayarları ve takip kodları tek yerden değişir.',
-    longDescription:
-      'SiteFlowTR, site sahiplerinin web sitelerini kod bilmeden güncellemesi için geliştirildi. Site panele bir kez bağlanır; sonra sayfalar, görseller ve SEO ayarları buradan düzenlenir. Kullanmak için giriş yapmak gerekir.',
-    icon: 'edit',
-    platform: 'Web paneli',
-    status: 'Yayında',
-    modules: [
-      { name: 'Sayfa düzenleyici', description: 'Sayfa panelde açılır; yazı ve görseller buradan değiştirilir, hazır bölümler eklenir.' },
-      {
-        name: 'SEO ayarları',
-        description: 'Başlık, açıklama ve görsel etiketleri düzenlenir. Panel sayfaya 100 üzerinden puan verir ve site haritası oluşturur.',
-      },
-      { name: 'Sayfa yedekleri', description: 'Sayfanın eski sürümleri listelenir, istenirse eski sürüme dönülür.' },
-      { name: 'Takip kodları', description: 'Google Analytics, Google Tag Manager, Meta ve TikTok kodları panelden siteye eklenir.' },
-    ],
-    stack: ['React 19', 'Vite', 'Node.js', 'Express'],
-    url: 'https://panel.broxdigital.com',
-    linkLabel: 'Panele Git',
+      'Gelen talepleri, verdiğiniz teklifleri ve görüşmeleri bir arada tutun. Hangi müşterinin hangi aşamada olduğunu kaçırmayın.',
+    features: ['Teklif hazırlama', 'Müşteri geçmişi', 'Aşama aşama satış takibi'],
+    mock: 'pipeline',
   },
 ];
 
@@ -282,7 +226,7 @@ export const solutions = [
 ];
 
 /**
- * Müşteriler için yapılan web siteleri. Girişimlerden ayrı tutulur; liste uzadıkça ızgara
+ * Müşteriler için yapılan web siteleri; liste uzadıkça ızgara
  * kendiliğinden satır ekler, bölümün boyu kontrolden çıkmaz.
  * Yeni referans için bu diziye bir nesne eklemek yeterli; başka dosyaya dokunulmaz.
  * `domain` alanı punycode adresin okunur hâlidir; bağlantı `url` üzerinden kurulur.

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 /**
  * Sayfa genelindeki arayüz durumu: açık modal ve toast bildirimi.
- * modal: null | { type: 'contact', subject? } | { type: 'venture', id }
+ * modal: null | { type: 'contact', subject? }
  */
 const UIContext = createContext(null);
 

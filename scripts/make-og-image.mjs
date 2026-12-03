@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
-import { ventures } from '../src/data/site.js';
+const SERVICES = ['Web Sitesi', 'Yönetim Paneli', 'Sosyal Medya Yönetimi'];
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'public', 'og-cover.png');
@@ -67,9 +67,9 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
   <text x="96" y="330" font-family="Segoe UI" font-size="68" font-weight="700" fill="${COLORS.heading}">Fikirleri Gerçeğe Dönüştüren</text>
   <text x="96" y="416" font-family="Segoe UI" font-size="68" font-weight="700" fill="${COLORS.accentLight}">Kod Mimarisi</text>
 
-  <!-- Girişimler -->
+  <!-- Hizmetler -->
   <line x1="96" y1="486" x2="1104" y2="486" stroke="${COLORS.line}" stroke-width="1"/>
-  <text x="96" y="536" font-family="Segoe UI" font-size="22" font-weight="600" fill="${COLORS.muted}">${ventures.map((v) => v.name).join(' · ')}</text>
+  <text x="96" y="536" font-family="Segoe UI" font-size="22" font-weight="600" fill="${COLORS.muted}">${SERVICES.join(" · ")}</text>
   <text x="96" y="576" font-family="Segoe UI" font-size="20" font-weight="600" fill="${COLORS.accentLight}">www.corventech.tr</text>
 </svg>`;
 

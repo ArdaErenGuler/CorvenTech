@@ -1,6 +1,6 @@
 # CorvenTech
 
-İki yazılımcının ortak girişimlerini tek çatı altında toplayan CorvenTech'in kurumsal portfolyo sitesi.
+İşletmelere web sitesi, yönetim paneli ve sosyal medya hizmeti veren iki kişilik yazılım ekibi CorvenTech'in kurumsal sitesi.
 
 **Teknolojiler:** React · Vite · Tailwind CSS v4
 
@@ -38,7 +38,7 @@ Instagram görselleri ve onları üreten script'ler bu depoda değil, yan klasö
 | --- | --- |
 | Navbar | Logo, 8 bağlantı, "Bize Ulaşın" düğmesi; aktif bölüm noktayla işaretlenir, 1280px altında sağdan açılan çekmece |
 | Hero | Three.js 3D süzülen cihazlar sahnesi (2D canvas yedekli), sola dayalı başlık, WhatsApp ve "Çalışmalarımıza Bak" düğmeleri |
-| 01 Girişimlerimiz | Kendi ürünlerimiz: GülerDepo, dersmate, Sigorta Acentesi Paneli, SiteFlowTR; liste satırları ve detay penceresi |
+| 01 Neler Geliştiriyoruz | Kurduğumuz sistem türleri (yönetim paneli, randevu, stok, teklif/müşteri takibi); her kartta HTML ile çizilmiş örnek arayüz ve "Benzerini istiyorum" bağlantısı |
 | 02 Referanslar | Müşteriler için yapılan siteler; ekran görüntülü kart ızgarası, fareyle hafif 3D eğilme |
 | 03 Sosyal Medya | Yönettiğimiz Instagram hesapları; logolu kartvizit kartları (geniş ekranda dörtlü sıra), fareyle hafif 3D eğilme |
 | 04 Çözümlerimiz | 8 hizmet (yazılım + sosyal medya), iki sütunlu çizgili liste |
@@ -90,17 +90,17 @@ Koyu mor-antrasit tema, mor marka vurgusu. Tokenlar `src/index.css` içindeki `@
 
 ```
 src/
-├── data/site.js            # Tüm içerik: şirket, iletişim, girişimler, çözümler, süreç, ekip
+├── data/site.js            # Tüm içerik: şirket, iletişim, sistemler, referanslar, çözümler, süreç, ekip
 ├── context/UIContext.jsx   # Açık pencere ve bildirim (toast) durumu
 ├── hooks/                  # useInView, useActiveSection, useScrolled, useFocusTrap, useTilt
-├── utils/url.js            # Adresten alan adı çıkarma
 ├── components/
 │   ├── layout/             # Navbar, MobileDrawer, Footer
 │   ├── ui/                 # Button, Badge, Chip, Modal, Toast, Section, SectionHeader, Icon, Logo, Reveal
-│   ├── cards/              # VentureRow, FounderCard, ContactCard
-│   ├── modals/             # VentureModal, ContactModal
+│   ├── cards/              # FounderCard, ContactCard
+│   ├── modals/             # ContactModal
+│   ├── mocks/              # SystemMocks: "Neler geliştiriyoruz" kartlarındaki örnek arayüzler
 │   └── hero/               # HeroBackdrop (2D/3D geçişi), HeroCanvas (2D), heroScene.js (Three.js)
-├── sections/               # Hero, Ventures, References, SocialMedia, Solutions, Packages, Process, About, Contact
+├── sections/               # Hero, Systems, References, SocialMedia, Solutions, Packages, Process, About, Contact
 ├── entry-server.jsx        # Önrender girişi (scripts/prerender.mjs kullanır)
 ├── App.jsx
 └── index.css               # Tailwind + tasarım tokenları
@@ -113,7 +113,7 @@ Metinlerin tamamı `src/data/site.js` içindedir; bileşenlere dokunmadan düzen
 - **Paket:** `packages` dizisine bir nesne ekleyin. Sitede fiyat yayınlanmaz; `items` kapsamı, `footnote` ise bakım/çalışma biçimini anlatır. Fiyat metni `sections.packages.note` içindedir.
 - **Yeni referans:** `references` dizisine `{ id, name, category, location?, domain, url, image? }` ekleyin; ızgara kendiliğinden büyür. `domain` punycode adresin okunur hâlidir. `image` sitenin ana sayfa görüntüsüdür: `public/images/referanslar/` içine 1200×750 JPEG (≈100 KB) koyun.
 - **Yeni sosyal medya hesabı:** `socialAccounts` dizisine `{ id, name, category, platform, handle, url, logo? }` ekleyin. `logo` markanın logosu ya da profil fotoğrafıdır: `public/images/sosyal/` içine kare (en az 128×128) PNG/JPG koyup yolunu yazın (örn. `/images/sosyal/abn-marble.jpg`; mevcutlar Instagram profil fotoğraflarıdır, 150×150). Logo yoksa kartta marka adının baş harfleri görünür.
-- **Yeni girişim:** `ventures` dizisine bir nesne ekleyin (yalnızca kendi ürünlerimiz). `url` alanı satırda ve detay penceresinde site bağlantısı olarak gösterilir.
+- **Yeni sistem kartı:** `systems` dizisine `{ id, name, description, features, mock }` ekleyin. `mock` kartın üstündeki örnek arayüzdür: `dashboard`, `calendar`, `inventory` ya da `pipeline`. Yeni bir arayüz gerekirse `src/components/mocks/SystemMocks.jsx` içine bileşen olarak eklenip `MOCKS` nesnesine yazılır. Ekranlar örnektir; gerçek müşteri ya da ürün gibi sunulmaz ("Örnek arayüz" etiketi).
 - **Ekip fotoğrafı:** Görseli `public/images/ekip/` klasörüne koyup ilgili kişinin `photo` alanına yolunu yazın (örn. `/images/ekip/arda-eren-guler.jpg`). Fotoğraf yoksa baş harfler gösterilir.
 - **İletişim:** `company.email`, `company.instagram` ve `company.whatsapp` alanları; iletişim bölümü, pencere ve footer `contactChannels` listesini kullanır. WhatsApp bağlantısı wa.me biçiminde ülke kodlu ve boşluksuz yazılır. **Numara sitede yazı olarak gösterilmez**, yalnızca bağlantının içinde durur; satırda numara yerine çağrı metni (`value`) görünür, footer ise `shortLabel` alanını kullanır.
 - **İkonlar:** `src/components/ui/Icon.jsx` içindeki `PATHS` nesnesine yeni ikon eklenebilir.

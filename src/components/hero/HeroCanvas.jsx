@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 const TAU = Math.PI * 2;
 
 /**
- * Girişimler tek bir merkezin çevresinde: her yörünge bir ürün.
+ * Tek bir merkezin çevresinde dönen yörüngeler (3D sahne yüklenemezse gösterilen hafif sürüm).
  * a/b = temel yarıçapa oranla yarı eksenler, tilt = derece, period = saniye, dir = dönüş yönü.
  */
 const ORBITS = [

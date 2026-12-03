@@ -2,10 +2,9 @@ import { UIProvider } from './context/UIContext';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import Toast from './components/ui/Toast';
-import VentureModal from './components/modals/VentureModal';
 import ContactModal from './components/modals/ContactModal';
 import Hero from './sections/Hero';
-import Ventures from './sections/Ventures';
+import Systems from './sections/Systems';
 import References from './sections/References';
 import SocialMedia from './sections/SocialMedia';
 import Solutions from './sections/Solutions';
@@ -20,7 +19,7 @@ export default function App() {
       <Navbar />
       <main>
         <Hero />
-        <Ventures />
+        <Systems />
         <References />
         <SocialMedia />
         <Solutions />
@@ -31,7 +30,6 @@ export default function App() {
       </main>
       <Footer />
 
-      <VentureModal />
       <ContactModal />
       <Toast />
     </UIProvider>
