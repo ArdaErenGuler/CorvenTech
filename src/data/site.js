@@ -347,7 +347,7 @@ export const references = [
 /**
  * Yönettiğimiz sosyal medya hesapları. Yeni hesap için bu diziye bir nesne eklemek yeterli;
  * `handle` @ işaretiyle yazılır, `url` hesabın profil adresidir. `logo` (isteğe bağlı) kare logo görselidir,
- * ör. `/images/sosyal/abn-marble.png`; yoksa kartta marka adının baş harfleri görünür.
+ * ör. `/images/sosyal/abn-marble.jpg`; yoksa kartta marka adının baş harfleri görünür.
  */
 export const socialAccounts = [
   {
@@ -357,6 +357,7 @@ export const socialAccounts = [
     platform: 'Instagram',
     handle: '@nebulamimarlik',
     url: 'https://www.instagram.com/nebulamimarlik/',
+    logo: '/images/sosyal/nebula-mimarlik.jpg',
   },
   {
     id: 'novainsaatyapi',
@@ -365,6 +366,7 @@ export const socialAccounts = [
     platform: 'Instagram',
     handle: '@novainsaatyapi',
     url: 'https://www.instagram.com/novainsaatyapi/',
+    logo: '/images/sosyal/nova-insaat-yapi.jpg',
   },
   {
     id: 'abn_marble',
@@ -373,6 +375,7 @@ export const socialAccounts = [
     platform: 'Instagram',
     handle: '@abn_marble',
     url: 'https://www.instagram.com/abn_marble/',
+    logo: '/images/sosyal/abn-marble.jpg',
   },
   {
     id: 'bello_insaat',
@@ -381,6 +384,7 @@ export const socialAccounts = [
     platform: 'Instagram',
     handle: '@bello_insaat',
     url: 'https://www.instagram.com/bello_insaat/',
+    logo: '/images/sosyal/bello-insaat.jpg',
   },
 ];
 

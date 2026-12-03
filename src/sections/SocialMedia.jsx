@@ -22,18 +22,18 @@ function BrandMark({ name, logo }) {
       <img
         src={logo}
         alt={`${name} logosu`}
-        width="128"
-        height="128"
+        width="150"
+        height="150"
         loading="lazy"
         decoding="async"
-        className="size-14 shrink-0 rounded-full border border-line bg-white object-cover"
+        className="size-16 shrink-0 rounded-full border border-line bg-white object-cover"
       />
     );
   }
   return (
     <span
       aria-hidden="true"
-      className="grid size-14 shrink-0 place-items-center rounded-full border border-line-strong bg-surface-2 text-lg font-extrabold tracking-wide text-accent-light"
+      className="grid size-16 shrink-0 place-items-center rounded-full border border-line-strong bg-surface-2 text-lg font-extrabold tracking-wide text-accent-light"
     >
       {initials(name)}
     </span>
