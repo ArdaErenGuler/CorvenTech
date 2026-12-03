@@ -85,7 +85,7 @@ export const sections = {
     tag: 'Neler Geliştiriyoruz',
     title: 'İşletmenize özel paneller ve sistemler',
     description:
-      'Hazır programlara sığmayan işler için, işinizin akışına göre kurduğumuz yönetim sistemleri. Ekranlar örnek arayüzdür; her proje ihtiyaca göre şekillenir.',
+      'Panelden web sitesine, e-ticaretten otomasyona: işinizin akışına göre kurduğumuz sistemler. Hepsi tek ekipten.',
   },
   socialMedia: {
     icon: 'instagram',
@@ -106,7 +106,7 @@ export const sections = {
     tag: 'Referanslar',
     title: 'Müşterilerimiz için yaptığımız siteler',
     description:
-      'Teslim ettiğimiz ve yayında olan web siteleri. Kartın üzerine tıklayarak sitelerin kendisini gezebilirsiniz.',
+      'Teslim ettiğimiz ve yayında olan web siteleri. Fareyle kartın üzerine gelince sayfanın tamamı kayar; tıklayınca sitenin kendisi açılır.',
   },
   packages: {
     icon: 'briefcase',
@@ -142,43 +142,44 @@ export const sections = {
 };
 
 /**
- * "Neler geliştiriyoruz" bölümündeki sistem türleri. Kartın üstündeki ekran, `mock` alanındaki
- * örnek arayüzdür (src/components/mocks/SystemMocks.jsx); gerçek bir müşteriyi ya da ürünü temsil etmez.
- * Yeni kart için diziye nesne ekleyip `mock` olarak mevcut arayüzlerden birini seçin:
- * 'dashboard' | 'calendar' | 'inventory' | 'pipeline'.
+ * "Neler geliştiriyoruz" bölümündeki bento ızgarası. Her kutunun üstündeki hareketli görsel
+ * `visual` alanından seçilir (src/components/bento/BentoVisuals.jsx); görseller soyuttur, özel veri içermez.
+ * `size`: 'large' (2×2), 'wide' (2×1) ya da boş (1×1). Yerleşim geniş ekranda üç sütundur.
  */
 export const systems = [
   {
-    id: 'yonetim-paneli',
-    name: 'İşletme Yönetim Paneli',
+    id: 'paneller',
+    name: 'Yönetim Panelleri ve Raporlama',
     description:
-      'Siparişlerinizi, müşterilerinizi ve satışlarınızı tek ekrandan izleyin. Günlük ve aylık raporlar kendiliğinden hazırlansın.',
-    features: ['Satış ve sipariş takibi', 'Otomatik raporlar', 'Kullanıcı ve yetki yönetimi'],
-    mock: 'dashboard',
+      'İşinizi tek ekrandan yönetin: kayıtlar, ekip, yetkiler ve kendiliğinden hazırlanan raporlar. Hazır programlara sığmayan işler için, akışınıza göre kuruyoruz.',
+    visual: 'panel',
+    size: 'large',
   },
   {
-    id: 'randevu-sistemi',
-    name: 'Randevu ve Rezervasyon Sistemi',
-    description:
-      'Müşterileriniz boş saatleri görüp internetten randevu alsın. Takvim, personel planı ve hatırlatmalar tek yerde dursun.',
-    features: ['Online randevu', 'Personel ve takvim planı', 'Randevu hatırlatmaları'],
-    mock: 'calendar',
+    id: 'web-siteleri',
+    name: 'Kurumsal Web Siteleri',
+    description: 'Markanızı anlatan, hızlı açılan ve arama motorlarında bulunan siteler.',
+    visual: 'web',
   },
   {
-    id: 'stok-takibi',
-    name: 'Stok ve Depo Takibi',
-    description:
-      'Ürün giriş ve çıkışlarını kaydedin, azalan ürünler için uyarı alın. Deponuzda ne olduğunu her an bilin.',
-    features: ['Barkodla ürün girişi', 'Kritik stok uyarısı', 'Depo ve şube bazında takip'],
-    mock: 'inventory',
+    id: 'e-ticaret',
+    name: 'E-ticaret',
+    description: 'Ürünlerinizi sergileyin, siparişleri ve ödemeleri tek yerden alın.',
+    visual: 'commerce',
   },
   {
-    id: 'teklif-musteri-takibi',
-    name: 'Teklif ve Müşteri Takibi',
+    id: 'her-ekrana-uyum',
+    name: 'Her Ekrana Uyum',
+    description: 'Telefonda, tablette ve bilgisayarda aynı rahatlıkla çalışan arayüzler.',
+    visual: 'responsive',
+  },
+  {
+    id: 'otomasyon',
+    name: 'Otomasyon ve Entegrasyonlar',
     description:
-      'Gelen talepleri, verdiğiniz teklifleri ve görüşmeleri bir arada tutun. Hangi müşterinin hangi aşamada olduğunu kaçırmayın.',
-    features: ['Teklif hazırlama', 'Müşteri geçmişi', 'Aşama aşama satış takibi'],
-    mock: 'pipeline',
+      'WhatsApp, e-posta, ödeme ve muhasebe gibi araçları sisteminize bağlayıp tekrar eden işleri otomatiğe alıyoruz.',
+    visual: 'flow',
+    size: 'wide',
   },
 ];
 
@@ -241,6 +242,7 @@ export const references = [
     domain: 'aloradreamsgarden.com.tr',
     url: 'https://www.aloradreamsgarden.com.tr/',
     image: '/images/referanslar/alora-dreams-garden.jpg',
+    preview: '/images/referanslar/tam/alora-dreams-garden.jpg',
   },
   {
     id: 'tugce-mimarlik',
@@ -250,6 +252,7 @@ export const references = [
     domain: 'tugcemimarlik.com.tr',
     url: 'https://www.tugcemimarlik.com.tr/',
     image: '/images/referanslar/tugce-mimarlik.jpg',
+    preview: '/images/referanslar/tam/tugce-mimarlik.jpg',
   },
   {
     id: 'patika-pet-kuafor',
@@ -259,6 +262,7 @@ export const references = [
     domain: 'balıkesirpatikapetkuaför.com.tr',
     url: 'https://www.xn--balkesirpatikapetkuafr-fic11l.com.tr/',
     image: '/images/referanslar/patika-pet-kuafor.jpg',
+    preview: '/images/referanslar/tam/patika-pet-kuafor.jpg',
   },
   {
     id: 'bircan-pet-kuafor',
@@ -267,6 +271,7 @@ export const references = [
     domain: 'bircanpetkuaför.com.tr',
     url: 'https://www.xn--bircanpetkuafr-7pb.com.tr/',
     image: '/images/referanslar/bircan-pet-kuafor.jpg',
+    preview: '/images/referanslar/tam/bircan-pet-kuafor.jpg',
   },
   {
     id: 'kirik-zeytin',
@@ -276,6 +281,7 @@ export const references = [
     domain: 'kirikzeytin.net',
     url: 'https://www.kirikzeytin.net/',
     image: '/images/referanslar/kirik-zeytin.jpg',
+    preview: '/images/referanslar/tam/kirik-zeytin.jpg',
   },
   {
     id: 'atilgan-rent-a-car',
@@ -285,6 +291,7 @@ export const references = [
     domain: 'atlarackiralama.com',
     url: 'https://atlarackiralama.com/',
     image: '/images/referanslar/atilgan-rent-a-car.jpg',
+    preview: '/images/referanslar/tam/atilgan-rent-a-car.jpg',
   },
 ];
 

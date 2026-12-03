@@ -10,19 +10,19 @@ export default function Hero() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[88vh] items-center overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-20 md:pt-44 md:pb-28"
+      className="relative flex min-h-[88vh] items-center overflow-hidden pt-28 pb-[min(68vw,20rem)] sm:pt-32 md:pt-44 md:pb-28"
     >
       <HeroBackdrop />
 
       <Container className="relative">
-        {/* Sola dayalı tek sütun: yörünge animasyonu sağ tarafta nefes alır */}
+        {/* Sola dayalı tek sütun; 3D cihazlar sağda, başlığın sağ kenarına göre yerleşir */}
         <Reveal className="max-w-3xl">
           <p className="flex items-center gap-3 text-sm font-semibold text-muted">
             <span className="h-px w-8 bg-accent" aria-hidden="true" />
             {company.brandSub}
           </p>
 
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] text-balance sm:text-5xl lg:text-[4.2rem]">
+          <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] text-balance sm:text-5xl lg:max-w-[36rem] lg:text-[4.2rem] 2xl:max-w-none">
             {title.lead} <span className="text-accent-light">{title.highlight}</span>
           </h1>
 

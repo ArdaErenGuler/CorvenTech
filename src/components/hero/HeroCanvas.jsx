@@ -85,7 +85,7 @@ export default function HeroCanvas() {
         pathsCtx.lineWidth = orbit.lineWidth;
         pathsCtx.strokeStyle = orbit.accent
           ? `rgba(${accentLight}, ${orbit.alpha})`
-          : `rgba(255, 255, 255, ${orbit.alpha})`;
+          : `rgba(10, 10, 11, ${orbit.alpha})`;
         pathsCtx.stroke();
       });
 

@@ -9,41 +9,61 @@
    Köşeler: keskin tarafta (kart 8px, düğme 8px, etiket 4px); hap biçim yok.
    ========================================================================== */
 @theme {
-  /* Zeminler */
-  --color-ink: #0d0b17;
-  --color-ink-soft: #131022;
-  --color-surface: #1a162b;
-  --color-surface-2: #211c36;
-  --color-surface-hover: #282241;
+  /* Zeminler: beyaz ağırlıklı, nötr (mor tonsuz) griler */
+  --color-ink: #ffffff;
+  --color-ink-soft: #fafafa;
+  --color-surface: #f4f4f5;
+  --color-surface-2: #ededf0;
+  --color-surface-hover: #e4e4e8;
 
-  /* Metin */
-  --color-heading: #f8fafc;
-  --color-body: #e4e2ee;
-  --color-muted: #a39cb8;
-  --color-dim: #8a83a0;
+  /* Metin: siyah başlık, nötr gri gövde */
+  --color-heading: #0a0a0b;
+  --color-body: #27272a;
+  --color-muted: #52525b;
+  --color-dim: #71717a;
 
-  /* Vurgu */
-  /* accent: dolgu ve ikonlar (koyu mor); accent-light: küçük metin ve bağlantılar
-     (koyu zeminde okunurluk için bir ton açık) */
+  /* Vurgu: mor yalnızca vurgu, bağlantı ve ikonlarda */
+  /* accent: dolgu ve ikonlar; accent-light: küçük metin ve bağlantılar (beyaz zeminde okunurluk için bir ton koyu) */
   --color-accent: #7c3aed;
-  --color-accent-light: #a06cff;
-  --color-accent-dark: #6425d0;
-  --color-accent-subtle: rgb(124 58 237 / 0.18);
-  --color-accent-border: rgb(124 58 237 / 0.4);
+  --color-accent-light: #6d28d9;
+  --color-accent-dark: #5b21b6;
+  --color-accent-subtle: rgb(124 58 237 / 0.08);
+  --color-accent-border: rgb(124 58 237 / 0.3);
 
   /* Kenarlıklar */
-  --color-line: rgb(255 255 255 / 0.12);
-  --color-line-strong: rgb(255 255 255 / 0.2);
-  --color-line-accent: rgb(124 58 237 / 0.5);
+  --color-line: rgb(10 10 11 / 0.09);
+  --color-line-strong: rgb(10 10 11 / 0.16);
+  --color-line-accent: rgb(124 58 237 / 0.45);
 
   /* Tipografi — tek aile */
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
   /* Yalnızca üst katman yüzeyleri (modal, çekmece, bildirim) için tek gölge */
-  --shadow-overlay: 0 24px 60px rgb(0 0 0 / 0.5);
+  --shadow-overlay: 0 24px 60px rgb(10 10 11 / 0.14);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Siyah bant: bu sınıfın içindeki her şey aynı değişkenlerle koyu temaya döner (footer). */
+.theme-dark {
+  color-scheme: dark;
+  --color-ink: #0a0a0b;
+  --color-ink-soft: #121214;
+  --color-surface: #18181b;
+  --color-surface-2: #1f1f23;
+  --color-surface-hover: #27272a;
+  --color-heading: #fafafa;
+  --color-body: #e4e4e7;
+  --color-muted: #a1a1aa;
+  --color-dim: #8b8b94;
+  --color-accent-light: #a78bfa;
+  --color-accent-subtle: rgb(124 58 237 / 0.18);
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.18);
+  --color-line-accent: rgb(167 139 250 / 0.5);
+  background-color: var(--color-ink);
+  color: var(--color-body);
 }
 
 /* Giriş animasyonları (modal, toast, mobil çekmece) */
@@ -105,7 +125,7 @@
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
     /* Modal açılınca kaydırma çubuğu kaybolup sayfa yatay kaymasın */
     scrollbar-gutter: stable;
     scroll-behavior: smooth;
@@ -130,7 +150,7 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(10 10 11 / 0.06) 1px, transparent 1px);
     background-size: 34px 34px;
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 60%);
     mask-image: linear-gradient(to bottom, #000 0%, transparent 60%);
@@ -170,4 +190,191 @@
   .animate-fade-in {
     animation: none;
   }
+}
+
+/* ==========================================================================
+   VİTRİN EFEKTLERİ
+   Sakin temel tasarımın üstüne bilinçli eklenen hareketli katman: bento görselleri,
+   fareyi izleyen ışık, kayan logo şeridi. Hepsi hareket azaltma tercihinde durur.
+   ========================================================================== */
+
+/* --- Bento görselleri (src/components/bento/BentoVisuals.jsx) --- */
+.bento-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: bento-draw 6s var(--ease-out-expo) infinite;
+}
+@keyframes bento-draw {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  40%, 85% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+.bento-fade { animation: bento-fade 6s ease infinite; }
+@keyframes bento-fade {
+  0%, 20% { opacity: 0; }
+  45%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.bento-grow { animation: bento-grow 3.2s ease-in-out infinite alternate; }
+@keyframes bento-grow {
+  from { transform: scaleY(0.3); }
+  to { transform: scaleY(1); }
+}
+
+.bento-toast { animation: bento-toast 6s var(--ease-out-expo) infinite; }
+@keyframes bento-toast {
+  0%, 30% { opacity: 0; transform: translateY(12px) scale(0.96); }
+  40%, 85% { opacity: 1; transform: none; }
+  95%, 100% { opacity: 0; transform: translateY(-6px); }
+}
+
+.bento-shimmer { animation: bento-shimmer 8s ease-in-out infinite alternate; }
+@keyframes bento-shimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+.bento-cursor {
+  left: 82%;
+  top: 82%;
+  animation: bento-cursor 4.5s ease-in-out infinite;
+}
+@keyframes bento-cursor {
+  0% { left: 82%; top: 82%; transform: none; }
+  40% { left: var(--cursor-x, 16%); top: var(--cursor-y, 72%); transform: none; }
+  46% { left: var(--cursor-x, 16%); top: var(--cursor-y, 72%); transform: scale(0.8); }
+  52% { left: var(--cursor-x, 16%); top: var(--cursor-y, 72%); transform: none; }
+  100% { left: 82%; top: 82%; transform: none; }
+}
+
+.bento-click { animation: bento-click 4.5s ease-out infinite; }
+@keyframes bento-click {
+  0%, 44% { box-shadow: 0 0 0 0 rgb(124 58 237 / 0); }
+  47% { box-shadow: 0 0 0 0 rgb(124 58 237 / 0.75); }
+  62%, 100% { box-shadow: 0 0 0 10px rgb(124 58 237 / 0); }
+}
+
+.bento-badge { animation: bento-badge 3s ease-in-out infinite; }
+@keyframes bento-badge {
+  0%, 45%, 75%, 100% { transform: scale(1); }
+  55% { transform: scale(1.7); }
+}
+
+.bento-lift { animation: bento-lift 3s ease-in-out infinite; }
+@keyframes bento-lift {
+  0%, 100% { transform: none; border-color: var(--color-line); box-shadow: none; }
+  50% {
+    transform: translateY(-6px);
+    border-color: rgb(124 58 237 / 0.55);
+    box-shadow: 0 14px 26px -14px rgb(124 58 237 / 0.55);
+  }
+}
+
+.bento-reflow {
+  width: 100%;
+  animation: bento-reflow 9s ease-in-out infinite;
+}
+@keyframes bento-reflow {
+  0%, 22% { width: 100%; }
+  33%, 55% { width: 62%; }
+  66%, 88% { width: 34%; }
+  100% { width: 100%; }
+}
+
+.bento-seg-1,
+.bento-seg-2,
+.bento-seg-3 {
+  color: var(--color-dim);
+  animation: 9s ease-in-out infinite;
+}
+.bento-seg-1 { animation-name: bento-seg-1; }
+.bento-seg-2 { animation-name: bento-seg-2; }
+.bento-seg-3 { animation-name: bento-seg-3; }
+@keyframes bento-seg-1 {
+  0%, 22%, 100% { background-color: var(--color-accent); color: #fff; }
+  30%, 92% { background-color: transparent; color: var(--color-dim); }
+}
+@keyframes bento-seg-2 {
+  0%, 26%, 62%, 100% { background-color: transparent; color: var(--color-dim); }
+  33%, 55% { background-color: var(--color-accent); color: #fff; }
+}
+@keyframes bento-seg-3 {
+  0%, 60%, 95%, 100% { background-color: transparent; color: var(--color-dim); }
+  66%, 88% { background-color: var(--color-accent); color: #fff; }
+}
+
+.bento-dash { animation: bento-dash 1.2s linear infinite; }
+@keyframes bento-dash {
+  to { stroke-dashoffset: -12; }
+}
+
+.bento-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bento-pulse 3s ease-in-out infinite;
+}
+@keyframes bento-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+/* Kutu ekrandan çıkınca animasyonlar durur */
+.bento-paused,
+.bento-paused * {
+  animation-play-state: paused !important;
+}
+
+/* --- Fareyi izleyen ışık: imlecin altında yumuşak mor ışık ve parlayan kenar ---
+   Konum (--mx, --my) src/hooks/useSpotlight.js ile tek bir dinleyiciden yazılır. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before,
+.spotlight::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.spotlight::before {
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(124 58 237 / 0.07), transparent 45%);
+}
+.spotlight::after {
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgb(124 58 237 / 0.7), transparent 55%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .spotlight:hover::before,
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+}
+
+/* --- Kayan logo şeridi --- */
+.marquee-track { animation: marquee 50s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-visual,
+  .bento-visual *,
+  .marquee-track {
+    animation: none !important;
+  }
+  .bento-draw { stroke-dashoffset: 0; }
+  .bento-seg-1 { background-color: var(--color-accent); color: #fff; }
 }

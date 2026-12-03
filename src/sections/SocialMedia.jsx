@@ -4,16 +4,7 @@ import Reveal from '../components/ui/Reveal';
 import Icon from '../components/ui/Icon';
 import { socialAccounts, sections } from '../data/site';
 import useTilt from '../hooks/useTilt';
-
-/** Logo yoksa markanın ilk iki kelimesinin baş harfleri (Türkçe büyük harf: i → İ). */
-function initials(name) {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0))
-    .join('')
-    .toLocaleUpperCase('tr');
-}
+import initials from '../utils/initials';
 
 /** Kartvizitin sol üstündeki marka işareti: logo görseli ya da baş harf monogramı. */
 function BrandMark({ name, logo }) {
@@ -62,7 +53,7 @@ export default function SocialMedia() {
               target="_blank"
               rel="noopener noreferrer"
               {...tilt}
-              className="group flex h-full min-h-52 transform-[rotateX(var(--tilt-x,0deg))_rotateY(var(--tilt-y,0deg))] flex-col justify-between gap-6 rounded-lg border border-line bg-ink-soft p-6 transition-[transform,border-color] duration-300 ease-out will-change-transform hover:border-line-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="spotlight group flex h-full min-h-52 transform-[rotateX(var(--tilt-x,0deg))_rotateY(var(--tilt-y,0deg))] flex-col justify-between gap-6 rounded-lg border border-line bg-ink-soft p-6 transition-[transform,border-color] duration-300 ease-out will-change-transform hover:border-line-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <div className="flex items-start justify-between gap-4">
                 <BrandMark name={item.name} logo={item.logo} />

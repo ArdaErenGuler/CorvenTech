@@ -1,5 +1,4 @@
 import {
-  AdditiveBlending,
   BackSide,
   BoxGeometry,
   BufferAttribute,
@@ -12,6 +11,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  NormalBlending,
   NoToneMapping,
   PerspectiveCamera,
   PlaneGeometry,
@@ -44,6 +44,13 @@ import { company, references } from '../../data/site';
 const INTRO_SECONDS = 2.6;
 const MIP_BIAS = -0.75; // ekran dokularında keskinlik (negatif = daha net, fazlası titreme yapar)
 const CAMERA_Z = 11;
+// Grubun yerleşim merkezine göre ekranda görünen sol kenarı ve sağa doğru sığması gereken toplam genişliği
+// (perspektif dahil, ölçek 1'de). Arka pencerenin sağ yarısı ekran dışına taşabilir.
+const GROUP_LEFT = 2.6;
+const GROUP_SPAN = 5.2;
+// Dar ekran yerleşimi için grubun merkezden üst ve alt uzantısı (perspektif dahil, ölçek 1'de).
+const GROUP_TOP = 2.9;
+const GROUP_BOTTOM = 2.0;
 
 /** Tarayıcı penceresi dokusu: üst çubuk + 1200×750 ekran görüntüsü. */
 const SHOT_W = 1200;
@@ -146,7 +153,7 @@ const FONT = "Manrope, 'Segoe UI', system-ui, sans-serif";
 
 /** Pencerenin üst çubuğu: üç nokta ve ortada adres kutusu. */
 function drawBrowserBar(ctx, label) {
-  ctx.fillStyle = '#1b1730';
+  ctx.fillStyle = '#1c1c20';
   ctx.fillRect(0, 0, SHOT_W, BAR_H);
   ['#ff5f57', '#febc2e', '#28c840'].forEach((color, i) => {
     ctx.fillStyle = color;
@@ -155,9 +162,9 @@ function drawBrowserBar(ctx, label) {
     ctx.fill();
   });
   roundRect(ctx, 190, 14, SHOT_W - 380, BAR_H - 28, 10);
-  ctx.fillStyle = '#0f0c1c';
+  ctx.fillStyle = '#111114';
   ctx.fill();
-  ctx.fillStyle = '#cfc8e6';
+  ctx.fillStyle = '#d4d4d8';
   ctx.font = `600 22px ${FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -169,7 +176,7 @@ function drawSiteWindow(ctx, domain, img) {
   drawBrowserBar(ctx, domain);
   if (img) ctx.drawImage(img, 0, BAR_H, SHOT_W, SHOT_H);
   else {
-    ctx.fillStyle = '#161226';
+    ctx.fillStyle = '#18181b';
     ctx.fillRect(0, BAR_H, SHOT_W, SHOT_H);
   }
 }
@@ -178,7 +185,7 @@ function drawSiteWindow(ctx, domain, img) {
 function drawDashboard(ctx, accent, accentLight) {
   drawBrowserBar(ctx, 'Yönetim Paneli');
   const top = BAR_H;
-  ctx.fillStyle = '#100d1d';
+  ctx.fillStyle = '#121215';
   ctx.fillRect(0, top, SHOT_W, SHOT_H);
 
   const skel = (x, y, w, h, color = 'rgba(255,255,255,0.14)') => {
@@ -188,7 +195,7 @@ function drawDashboard(ctx, accent, accentLight) {
   };
   const card = (x, y, w, h) => {
     roundRect(ctx, x, y, w, h, 14);
-    ctx.fillStyle = '#1a162b';
+    ctx.fillStyle = '#1b1b1f';
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.07)';
     ctx.lineWidth = 2;
@@ -196,7 +203,7 @@ function drawDashboard(ctx, accent, accentLight) {
   };
 
   // Kenar menü
-  ctx.fillStyle = '#151127';
+  ctx.fillStyle = '#161619';
   ctx.fillRect(0, top, 220, SHOT_H);
   const logo = ctx.createLinearGradient(28, top + 28, 64, top + 64);
   logo.addColorStop(0, '#6330cc');
@@ -308,7 +315,7 @@ function drawDashboard(ctx, accent, accentLight) {
   [
     [0.46, accentLight],
     [0.27, accent],
-    [0.17, '#ff8ae2'],
+    [0.17, '#c4b5fd'],
     [0.1, 'rgba(255,255,255,0.18)'],
   ].forEach(([share, color]) => {
     const end = start + share * Math.PI * 2;
@@ -329,7 +336,7 @@ function drawDashboard(ctx, accent, accentLight) {
   card(252, ty, 918, SHOT_H - (ty - top) - 22);
   for (let i = 0; i < 3; i++) {
     const y = ty + 30 + i * 46;
-    ctx.fillStyle = ['#a06cff', '#ff8ae2', '#7c3aed'][i];
+    ctx.fillStyle = ['#a06cff', '#c4b5fd', '#7c3aed'][i];
     ctx.beginPath();
     ctx.arc(286, y + 7, 13, 0, Math.PI * 2);
     ctx.fill();
@@ -346,7 +353,7 @@ function drawDashboard(ctx, accent, accentLight) {
 function drawPhone(ctx, images, accent, accentLight) {
   const W = PHONE_TEX_W;
   const H = PHONE_TEX_H;
-  ctx.fillStyle = '#0d0b17';
+  ctx.fillStyle = '#0b0b0d';
   ctx.fillRect(0, 0, W, H);
 
   // Durum çubuğu ve kamera adası
@@ -372,7 +379,7 @@ function drawPhone(ctx, images, accent, accentLight) {
 
   // Profil fotoğrafı (hikâye halkası)
   const ring = ctx.createLinearGradient(40, 160, 180, 300);
-  ring.addColorStop(0, '#ff8ae2');
+  ring.addColorStop(0, '#c4b5fd');
   ring.addColorStop(0.5, accentLight);
   ring.addColorStop(1, accent);
   ctx.beginPath();
@@ -381,7 +388,7 @@ function drawPhone(ctx, images, accent, accentLight) {
   ctx.fill();
   ctx.beginPath();
   ctx.arc(108, 232, 63, 0, Math.PI * 2);
-  ctx.fillStyle = '#0d0b17';
+  ctx.fillStyle = '#0b0b0d';
   ctx.fill();
   const avatar = ctx.createLinearGradient(50, 175, 165, 290);
   avatar.addColorStop(0, '#2a1160');
@@ -423,7 +430,7 @@ function drawPhone(ctx, images, accent, accentLight) {
   ctx.fillStyle = accent;
   ctx.fill();
   roundRect(ctx, 306, 418, 256, 50, 12);
-  ctx.fillStyle = '#211c36';
+  ctx.fillStyle = '#222226';
   ctx.fill();
 
   // Gönderi ızgarası
@@ -442,7 +449,7 @@ function drawPhone(ctx, images, accent, accentLight) {
       ctx.drawImage(img, sx, sy, side, side, x, y, size, size);
     } else {
       const g = ctx.createLinearGradient(x, y, x + size, y + size);
-      g.addColorStop(0, '#211c36');
+      g.addColorStop(0, '#222226');
       g.addColorStop(1, '#2a1160');
       ctx.fillStyle = g;
       ctx.fillRect(x, y, size, size);
@@ -450,7 +457,7 @@ function drawPhone(ctx, images, accent, accentLight) {
   }
 }
 
-/** Yansımalar için stüdyo: koyu oda, üstte büyük beyaz softbox, yanlarda mor ve pembe ışık panelleri. */
+/** Yansımalar için stüdyo: koyu oda, üstte büyük beyaz softbox, solda mor, sağda beyaz ışık paneli. */
 function makeStudio() {
   const studio = new Scene();
   const geometries = [];
@@ -463,7 +470,7 @@ function makeStudio() {
     studio.add(mesh);
   };
 
-  add(new BoxGeometry(24, 24, 24), new MeshBasicMaterial({ color: new Color('#07060d'), side: BackSide }));
+  add(new BoxGeometry(24, 24, 24), new MeshBasicMaterial({ color: new Color('#0b0b0d'), side: BackSide }));
   const panel = (w, h, color, intensity, x, y, z) =>
     add(
       new PlaneGeometry(w, h),
@@ -476,7 +483,7 @@ function makeStudio() {
   panel(14, 3.2, '#ffffff', 3, 0, 9, 2); // üst softbox
   panel(4, 6, '#ffffff', 1.6, -7, 3, 9); // ön-sol ana ışık (camlarda çapraz parlama)
   panel(2.6, 12, '#a06cff', 3, -9, 0, 3); // sol mor şerit
-  panel(2.6, 10, '#ff6fd8', 1.6, 9, -1, -3); // sağ-arka pembe kenar ışığı
+  panel(2.6, 10, '#ffffff', 1.4, 9, -1, -3); // sağ-arka kenar ışığı
   panel(12, 2, '#7c3aed', 2, 0, -8, 5); // alttan mor yansıma
 
   return {
@@ -488,16 +495,16 @@ function makeStudio() {
   };
 }
 
-/** Arka ışıma: ortası koyu mor, kenarlara doğru sayfanın zemin rengine iner. */
+/** Arka ışıma: ortası çok açık lavanta, kenarlara doğru sayfanın beyaz zeminine iner. */
 function makeGlowTexture(ink) {
   const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d');
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, '#2c1763');
-  g.addColorStop(0.22, '#1c1040');
-  g.addColorStop(0.48, '#120d24');
+  g.addColorStop(0, '#ebe3ff');
+  g.addColorStop(0.22, '#f3eeff');
+  g.addColorStop(0.48, '#faf8ff');
   g.addColorStop(0.72, ink);
   g.addColorStop(1, ink);
   ctx.fillStyle = g;
@@ -528,10 +535,11 @@ export function mountHeroScene(canvas, host) {
   // Ekran görüntüleri kendi renkleriyle görünsün: ton eşleme yok.
   renderer.toneMapping = NoToneMapping;
 
-  const inkHex = getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim() || '#0d0b17';
-  const ink = cssColor('--color-ink', '#0d0b17');
+  const inkHex = getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim() || '#ffffff';
+  const ink = cssColor('--color-ink', '#ffffff');
   const accent = cssColor('--color-accent', '#7c3aed');
-  const accentLight = cssColor('--color-accent-light', '#a06cff');
+  // Ekran içleri koyu olduğundan açık mor sabittir (sayfanın accent-light'ı beyaz zemine göre koyudur).
+  const accentLight = new Color('#a78bfa');
   const white = new Color('#ffffff');
   renderer.setClearColor(ink, 1);
 
@@ -574,7 +582,7 @@ export function mountHeroScene(canvas, host) {
   const phoneScreen = track(screenGeometry(PHONE_W, PHONE_H, 0.13));
   const phoneBody = track(bodyGeometry(PHONE_W, PHONE_H, 0.13, 0.05));
   const bodyMaterial = track(
-    new MeshStandardMaterial({ color: new Color('#4a4364'), metalness: 1, roughness: 0.28, envMapIntensity: 1.3 }),
+    new MeshStandardMaterial({ color: new Color('#55555e'), metalness: 1, roughness: 0.28, envMapIntensity: 1.3 }),
   );
   const glowTexture = track(makeDiscTexture());
   const spillMaterial = track(
@@ -582,8 +590,8 @@ export function mountHeroScene(canvas, host) {
       map: glowTexture,
       color: accent,
       transparent: true,
-      opacity: 0.3,
-      blending: AdditiveBlending,
+      opacity: 0.16,
+      blending: NormalBlending,
       depthWrite: false,
     }),
   );
@@ -679,14 +687,14 @@ export function mountHeroScene(canvas, host) {
   });
 
   // --- Odak dışı ışık lekeleri (derinlik hissi)
-  const bokehMaterials = [accentLight, accent, white, new Color('#ff8ae2')].map((color, i) =>
+  const bokehMaterials = [accentLight, accent, new Color('#ddd6fe'), new Color('#c4b5fd')].map((color, i) =>
     track(
       new SpriteMaterial({
         map: glowTexture,
         color,
         transparent: true,
-        opacity: [0.2, 0.26, 0.1, 0.13][i],
-        blending: AdditiveBlending,
+        opacity: [0.09, 0.07, 0.14, 0.12][i],
+        blending: NormalBlending,
         depthWrite: false,
       }),
     ),
@@ -719,7 +727,7 @@ export function mountHeroScene(canvas, host) {
   dustGeometry.setAttribute('position', new BufferAttribute(dustPositions, 3));
   const dust = new Points(
     dustGeometry,
-    track(new PointsMaterial({ size: 0.02, color: white, transparent: true, opacity: 0.35, depthWrite: false })),
+    track(new PointsMaterial({ size: 0.02, color: accent, transparent: true, opacity: 0.3, depthWrite: false })),
   );
   scene.add(dust);
 
@@ -761,11 +769,25 @@ export function mountHeroScene(canvas, host) {
     // Geniş ekranda cihazlar başlığın sağında. Başlığın neredeyse tüm genişliği kapladığı orta ve dar
     // ekranlarda paragraf ve düğmelerin altındaki boş alana iner.
     if (narrow) {
-      Object.assign(layout, { x: halfWidth * 0.16, y: -halfHeight * 0.9, scale: halfWidth / 4, look: 0 });
+      // Dar ekranda cihazlar düğmelerin altındaki ayrılmış boşluğa yerleşir (Hero'nun alt dolgusu), yazıyla çakışmaz.
+      const content = host.nextElementSibling;
+      const contentBottom = content ? content.getBoundingClientRect().bottom - host.getBoundingClientRect().top : height * 0.6;
+      const pxToWorld = (2 * halfHeight) / height;
+      const topWorld = halfHeight - (contentBottom + 28) * pxToWorld;
+      const available = Math.max(0.5, topWorld + halfHeight - 16 * pxToWorld);
+      const scale = Math.min(halfWidth / 4, available / (GROUP_TOP + GROUP_BOTTOM));
+      Object.assign(layout, { x: halfWidth * 0.16, y: topWorld - GROUP_TOP * scale, scale, look: 0 });
     } else if (width < 1200) {
       Object.assign(layout, { x: halfWidth * 0.6, y: -halfHeight * 0.6, scale: halfHeight / 6.4, look: 0 });
     } else {
-      Object.assign(layout, { x: halfWidth * 0.74, y: -0.15, scale: Math.min(0.88, halfHeight / 4.4), look: 0.3 });
+      // Beyaz zeminde koyu cihazlar yazının arkasına girerse başlık okunmaz: grubun sol kenarı metin
+      // sütununun sağında kalır. Yer darsa grup küçülür (arka pencerenin sağdan taşmasına izin verilir).
+      const text = host.parentElement?.querySelector('h1');
+      const textRight = text ? text.getBoundingClientRect().right - host.getBoundingClientRect().left : width * 0.5;
+      const leftWorld = ((textRight + 32) / width) * 2 * halfWidth - halfWidth;
+      const scale = Math.min(0.88, halfHeight / 4.4, (halfWidth - leftWorld) / GROUP_SPAN);
+      const x = Math.max(halfWidth * 0.74, leftWorld + GROUP_LEFT * scale);
+      Object.assign(layout, { x, y: -0.15, scale, look: 0.3 });
     }
   }
 

@@ -5,6 +5,7 @@
 const PATHS = {
   'arrow-right': <path d="M5 12h14M12 5l7 7-7 7" />,
   'arrow-up-right': <path d="M7 17 17 7M7 7h10v10" />,
+  'arrow-down': <path d="M12 5v14M5 12l7 7 7-7" />,
   'external-link': (
     <>
       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
