@@ -5,6 +5,8 @@ const FADE_MS = 900;
 
 /** 3D sahnenin denenip denenmeyeceği: hareket azaltma, veri tasarrufu ve çok zayıf cihazlarda 2D kalır. */
 function canTry3d() {
+  // Test için: adrese ?3d=1 eklenirse cihaz tercihleri yok sayılır (ör. Windows'ta animasyonlar kapalıyken).
+  if (new URLSearchParams(window.location.search).get('3d') === '1') return true;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   if (navigator.connection?.saveData) return false;
   if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) return false;

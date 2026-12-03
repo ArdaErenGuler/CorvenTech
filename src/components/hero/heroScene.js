@@ -228,7 +228,8 @@ export function mountHeroScene(canvas, host) {
     const halfWidth = halfHeight * camera.aspect;
     // Masaüstünde çekirdek ekranın sağ üçte birinde durur; parlaması başlığın arkasına düşmez.
     // Dar ekranda yazı tüm genişliği kaplar: sistem sağ alt köşeye, kısmen ekran dışına çekilir.
-    system.position.x = narrow ? halfWidth * 0.62 : halfWidth * 0.45;
+    // Orta genişlikte (tablet, küçük dizüstü) başlık daha geniş yer kaplar: çekirdek daha sağa itilir.
+    system.position.x = halfWidth * (narrow ? 0.62 : width < 1200 ? 0.66 : 0.45);
     system.position.y = narrow ? -halfHeight * 0.72 : 0;
     // Yükseklik ölçü alınır; dış yörüngeler sağ kenardan biraz taşabilir (2D sürümdeki gibi).
     const fit = narrow ? halfWidth / 3.2 : halfHeight / 3.1;
