@@ -17,7 +17,7 @@ export default function Contact() {
       <div className="mt-12 grid gap-4 md:grid-cols-3">
         {contactChannels.map((channel, index) => (
           <Reveal key={channel.id} delay={index * 90} className="h-full">
-            <ContactCard channel={channel} primary={index === 0} />
+            <ContactCard channel={channel} />
           </Reveal>
         ))}
       </div>

@@ -37,6 +37,7 @@ export default function Hero() {
             <Button
               href={primaryCta.href}
               size="lg"
+              variant="secondary"
               icon="arrow-right"
               {...(primaryCta.external && { target: '_blank', rel: 'noopener noreferrer' })}
             >
