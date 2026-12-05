@@ -203,13 +203,18 @@ export function IntroSmoke() {
 
     resize();
     schedule();
-    window.addEventListener('resize', resize);
+    // pencere değil tuvalin kendisi izlenir: ilk anda gizliyse (0 genişlik) görünür olunca da boyutlanır
+    const observer = new ResizeObserver(() => {
+      resize();
+      wake();
+    });
+    observer.observe(canvas);
     window.addEventListener('scroll', wake, { passive: true });
     window.addEventListener('intro:burst', onBurst);
     document.addEventListener('visibilitychange', wake);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('resize', resize);
+      observer.disconnect();
       window.removeEventListener('scroll', wake);
       window.removeEventListener('intro:burst', onBurst);
       document.removeEventListener('visibilitychange', wake);
@@ -329,13 +334,18 @@ export function IntroParticles() {
 
     resize();
     schedule();
-    window.addEventListener('resize', resize);
+    // pencere değil tuvalin kendisi izlenir: ilk anda gizliyse (0 genişlik) görünür olunca da boyutlanır
+    const observer = new ResizeObserver(() => {
+      resize();
+      wake();
+    });
+    observer.observe(canvas);
     window.addEventListener('scroll', wake, { passive: true });
     window.addEventListener('intro:burst', onBurst);
     document.addEventListener('visibilitychange', wake);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('resize', resize);
+      observer.disconnect();
       window.removeEventListener('scroll', wake);
       window.removeEventListener('intro:burst', onBurst);
       document.removeEventListener('visibilitychange', wake);
