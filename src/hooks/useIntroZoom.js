@@ -9,7 +9,9 @@ const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 /
  * test için adrese ?3d=1 eklenirse yine açılır. Bitiş noktası html[data-intro-end] olarak paylaşılır
  * (navbar ve 3D sahne mesafelerini oradan sayar); animasyon sürerken html[data-intro="active"] olur.
  * Açılıştaki duman patlaması kullanıcı kaydırmaya başlayınca ya da birkaç saniye sonra kendiliğinden
- * bir kez olur: sarmalayıcıya data-burst yazılır ve window'a intro:burst olayı gönderilir.
+ * olur: sarmalayıcıya data-burst yazılır ve window'a intro:burst olayı gönderilir. Kullanıcı aşağı inip
+ * yeniden en üste dönerse sahne baştan kurulur (intro:gather): duman toplanır, hoş geldiniz yazısı
+ * yeniden belirir. Sayfa yenilenince de her zaman en üstten, girişten başlanır.
  * Akıcılık koruması: giriş ve hero görünürken sayfanın kare süresi izlenir; cihaz yetişemiyorsa
  * kademe kademe (intro:fx olayı, detail 1-3) dumanın çözünürlüğü düşer, duman ve parçacıklar kapanır,
  * en sonda 3D sahne hafif 2D sürüme döner. Böylece her cihazda akıcı kalır.
@@ -30,14 +32,28 @@ export default function useIntroZoom(wrapRef) {
     let frame = 0;
     let progress = 0;
 
+    // yenilemede tarayıcı eski kaydırma konumuna dönmesin: giriş her seferinde baştan oynar
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+
     let burstAt = 0;
+    let burstTimer = 0;
+    let away = false; // kullanıcı girişten aşağı indi mi (en üste dönünce sahne yeniden kurulur)
     const fireBurst = () => {
+      clearTimeout(burstTimer);
       if (wrap.dataset.burst) return;
       wrap.dataset.burst = '1';
       burstAt = performance.now();
       window.dispatchEvent(new Event('intro:burst'));
     };
-    const burstTimer = setTimeout(fireBurst, 3400);
+    const gather = () => {
+      if (!wrap.dataset.burst) return;
+      delete wrap.dataset.burst;
+      burstAt = 0;
+      window.dispatchEvent(new Event('intro:gather'));
+      clearTimeout(burstTimer);
+      burstTimer = setTimeout(fireBurst, 3400);
+    };
+    burstTimer = setTimeout(fireBurst, 3400);
 
     const startedAt = performance.now();
     let level = 0;
@@ -97,7 +113,13 @@ export default function useIntroZoom(wrapRef) {
       progress = distance ? clamp01(window.scrollY / distance) : 1;
       wrap.style.setProperty('--p', easeInOutCubic(progress).toFixed(4));
       root.dataset.intro = progress < 0.995 ? 'active' : 'done';
-      if (progress > 0.02) fireBurst();
+      if (progress > 0.02) {
+        fireBurst();
+        if (progress > 0.06) away = true;
+      } else if (away && progress < 0.004) {
+        away = false;
+        gather();
+      }
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);

@@ -21,6 +21,7 @@ uniform float uP;
 uniform vec4 uRect;
 uniform vec2 uMouse;
 uniform float uBurst;
+uniform float uFx;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -74,9 +75,9 @@ void main() {
   float rim = exp(-max(sd, 0.0) * 14.0) * hole * uBurst;
 
   // şok dalgası ve parlama: patlamanın ilk anında merkezden yayılan ışık halkası
-  float live = step(0.001, uBurst) * (1.0 - uBurst);
+  float live = step(0.001, uBurst) * (1.0 - uBurst) * uFx;
   float shock = exp(-pow((r - uBurst * 1.6) / 0.09, 2.0)) * live * (0.6 + 0.4 * d);
-  float flash = exp(-uBurst * 9.0) * step(0.001, uBurst) * smoothstep(1.2, 0.0, r);
+  float flash = exp(-uBurst * 9.0) * step(0.001, uBurst) * smoothstep(1.2, 0.0, r) * uFx;
 
   vec3 deep = vec3(0.1, 0.02, 0.3);
   vec3 mid = vec3(0.47, 0.18, 0.96);
@@ -94,7 +95,8 @@ void main() {
 
 /**
  * Mor duman: açılışta ortayı yoğun bir bulut doldurur ve monitörü saklar. "Patlama" anında
- * (useIntroZoom, intro:burst olayı) bir ışık halkasıyla dışa savrulur ve monitör ortaya çıkar; sonra
+ * (useIntroZoom, intro:burst olayı) bir ışık halkasıyla dışa savrulur ve monitör ortaya çıkar (en üste
+ * dönülünce intro:gather ile yeniden toplanır); sonra
  * monitörün çevresinde kıvrılıp yükselir, tabanda yere çöker. Monitör camının içine girmez (site
  * okunur kalsın), kenarında ekranın ışığıyla parlar. Kaydırdıkça dışa açılıp kaybolur. WebGL yoksa çizilmez; arkadaki mor ışık (CSS) yine görünür.
  */
@@ -139,7 +141,7 @@ export function IntroSmoke() {
     const aPos = gl.getAttribLocation(prog, 'aPos');
     gl.enableVertexAttribArray(aPos);
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-    const u = Object.fromEntries(['uRes', 'uTime', 'uP', 'uRect', 'uMouse', 'uBurst'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+    const u = Object.fromEntries(['uRes', 'uTime', 'uP', 'uRect', 'uMouse', 'uBurst', 'uFx'].map((n) => [n, gl.getUniformLocation(prog, n)]));
 
     // Düşük çözünürlük: duman yumuşak olduğu için üçte bir boyutta çizmek yeter (tarayıcı büyütür)
     let scale = 0.33;
@@ -175,8 +177,19 @@ export function IntroSmoke() {
         canvas.classList.add('is-off');
       }
     };
+    // en üste dönülünce duman yeniden ortada toplanır (ışık halkası ve parlama olmadan)
+    let gatherAt = null;
+    let gatherFrom = 0;
+    let lastBurst = burstAt === null ? 0 : 1;
     const onBurst = () => {
-      if (burstAt === null) burstAt = performance.now();
+      burstAt = performance.now();
+      gatherAt = null;
+      wake();
+    };
+    const onGather = () => {
+      gatherAt = performance.now();
+      gatherFrom = lastBurst;
+      burstAt = null;
       wake();
     };
 
@@ -196,7 +209,12 @@ export function IntroSmoke() {
         gl.clear(gl.COLOR_BUFFER_BIT);
         return;
       }
-      const burst = burstAt === null ? 0 : 1 - (1 - Math.min(1, (now - burstAt) / 1800)) ** 3;
+      let burst = burstAt === null ? 0 : 1 - (1 - Math.min(1, (now - burstAt) / 1800)) ** 3;
+      if (gatherAt !== null) {
+        const k = Math.min(1, (now - gatherAt) / 1400);
+        burst = gatherFrom * (1 - k * k * (3 - 2 * k));
+      }
+      lastBurst = burst;
       // patlama sırasında duman hızla çalkalanır
       time = (time + dt * (1 + p * 6 + (burstAt === null ? 0 : (1 - burst) * 14))) % 1000;
 
@@ -206,6 +224,7 @@ export function IntroSmoke() {
       gl.uniform1f(u.uTime, time);
       gl.uniform1f(u.uP, p);
       gl.uniform1f(u.uBurst, burst);
+      gl.uniform1f(u.uFx, gatherAt === null ? 1 : 0);
       gl.uniform4f(
         u.uRect,
         (r.left + r.width / 2 - box.left) * scale,
@@ -239,6 +258,7 @@ export function IntroSmoke() {
     observer.observe(canvas);
     window.addEventListener('scroll', wake, { passive: true });
     window.addEventListener('intro:burst', onBurst);
+    window.addEventListener('intro:gather', onGather);
     window.addEventListener('intro:fx', onFx);
     document.addEventListener('visibilitychange', wake);
     return () => {
@@ -246,6 +266,7 @@ export function IntroSmoke() {
       observer.disconnect();
       window.removeEventListener('scroll', wake);
       window.removeEventListener('intro:burst', onBurst);
+      window.removeEventListener('intro:gather', onGather);
       window.removeEventListener('intro:fx', onFx);
       document.removeEventListener('visibilitychange', wake);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
