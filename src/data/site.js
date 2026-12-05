@@ -104,10 +104,7 @@ export const sections = {
     icon: 'globe',
     tag: 'Referanslar',
     title: 'Müşterilerimiz için yaptığımız siteler',
-    description:
-      'Teslim ettiğimiz ve yayında olan web siteleri. Fareyle kartın üzerine gelince sayfanın tamamı kayar; tıklayınca sitenin kendisi açılır.',
-    descriptionPinned:
-      'Teslim ettiğimiz ve yayında olan web siteleri. Aşağı kaydırdıkça siteler yan yana akar; tıklayınca sitenin kendisi açılır.',
+    description: 'Teslim ettiğimiz ve yayında olan web siteleri. Tıklayınca sitenin kendisi açılır.',
   },
   process: {
     icon: 'git-branch',
