@@ -2,7 +2,7 @@
 
 /* ==========================================================================
    TASARIM SİSTEMİ
-   Tipografi: tek aile (Manrope). Hiyerarşi yalnızca ağırlık ve boyutla kurulur;
+   Tipografi: başlıklarda Host Grotesk, gövdede Geist. Hiyerarşi ağırlık ve boyutla kurulur;
    ayrı bir "etiket fontu" yoktur.
    Yüzey: cam/bevel parlaması ve atmosferik ışık lekesi yoktur; derinlik
    kenarlık, düz zemin tonu ve boşlukla kurulur.
@@ -36,8 +36,8 @@
   --color-line-accent: rgb(167 139 250 / 0.5);
 
   /* Tipografi — tek aile */
-  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Host Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif;
 
   /* Yalnızca üst katman yüzeyleri (modal, çekmece, bildirim) için tek gölge */
   --shadow-overlay: 0 24px 60px rgb(0 0 0 / 0.55);
@@ -113,6 +113,23 @@
 }
 
 @layer base {
+  :root {
+    /* İçerik sütununun genişliği (Container ile aynı): yan çerçeve çizgileri bunu izler */
+    --content-w: 72rem;
+  }
+
+  @media (min-width: 1536px) {
+    :root {
+      --content-w: 80rem;
+    }
+  }
+
+  @media (min-width: 1800px) {
+    :root {
+      --content-w: 88rem;
+    }
+  }
+
   html {
     color-scheme: dark;
     /* Modal açılınca kaydırma çubuğu kaybolup sayfa yatay kaymasın */
@@ -132,17 +149,37 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Arka plan dokusu: yukarıdan aşağı sönümlenen ince nokta ızgarası */
+  /* Arka plan dokusu: üstte yukarıdan aşağı sönen, geniş ekranda ayrıca içeriğin iki yanında
+     her bölümde görünen ince nokta ızgarası (yanlar boş siyah kalmasın) */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px);
     background-size: 34px 34px;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 60%);
-    mask-image: linear-gradient(to bottom, #000 0%, transparent 60%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 60%),
+      linear-gradient(to right, #000 0%, transparent 26%, transparent 74%, #000 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 60%),
+      linear-gradient(to right, #000 0%, transparent 26%, transparent 74%, #000 100%);
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+  }
+
+  /* İçerik sütununun iki kenarında sayfa boyunca inen ince çerçeve çizgileri (yalnızca geniş ekranda) */
+  @media (min-width: 1400px) {
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: max(0px, calc((100vw - var(--content-w)) / 2));
+      right: max(0px, calc((100vw - var(--content-w)) / 2));
+      z-index: 0;
+      pointer-events: none;
+      border-inline: 1px solid rgb(255 255 255 / 0.07);
+    }
   }
 
   #root {
@@ -156,8 +193,8 @@
   h4 {
     font-family: var(--font-display);
     color: var(--color-heading);
-    letter-spacing: -0.03em;
-    line-height: 1.12;
+    letter-spacing: -0.005em;
+    line-height: 1.1;
   }
 
   ::selection {

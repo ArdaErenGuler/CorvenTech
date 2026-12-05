@@ -149,7 +149,7 @@ function loadImage(src) {
   });
 }
 
-const FONT = "Manrope, 'Segoe UI', system-ui, sans-serif";
+const FONT = "Geist, 'Segoe UI', system-ui, sans-serif";
 
 /** Pencerenin üst çubuğu: üç nokta ve ortada adres kutusu. */
 function drawBrowserBar(ctx, label) {

@@ -18,9 +18,9 @@ export default function ContactModal() {
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">{contact.modalDescription}</p>
 
-      <div className="mt-7 divide-y divide-line rounded-lg border border-line">
-        {contactChannels.map((channel, index) => (
-          <ContactCard key={channel.id} channel={channel} primary={index === 0} />
+      <div className="mt-6 flex flex-col gap-3">
+        {contactChannels.map((channel) => (
+          <ContactCard key={channel.id} channel={channel} compact />
         ))}
       </div>
     </Modal>

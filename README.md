@@ -78,7 +78,7 @@ Nötr siyah tema: siyah zemin (mor tonsuz), beyaz başlıklar ve ana düğmeler,
 
 **Kurallar:**
 
-- **Tek yazı tipi ailesi: Manrope.** Hiyerarşi yalnızca ağırlık (400–800) ve boyutla kurulur; ayrı bir etiket fontu yoktur.
+- **Yazı tipleri: Host Grotesk (başlıklar) ve Geist (gövde).** İkisi de Google Fonts'tan gelir (`index.html`), Türkçe karakterleri destekler. Hiyerarşi ağırlık (400–800) ve boyutla kurulur; ayrı bir etiket fontu yoktur.
 - **Bölüm başlığı:** sıra numarası + ince çizgi + etiket üst satırda, başlık sola dayalı, açıklama geniş ekranda sağ sütunda. Ortalanmış rozet kalıbı kullanılmaz.
 - **Yüzeyler:** cam/bevel parlaması, kutu gölgesi ve atmosferik ışık lekesi yok (istisna: aşağıdaki vitrin efektleri). Ayrım kenarlık, düz zemin tonu ve boşlukla kurulur. Tek gölge tokenı (`shadow-overlay`) yalnızca pencere ve çekmecede kullanılır.
 - **Köşeler:** kart ve düğme 8px (`rounded-lg`), etiket 4px (`rounded`), pencere 12px (`rounded-xl`). Hap biçim kullanılmaz.

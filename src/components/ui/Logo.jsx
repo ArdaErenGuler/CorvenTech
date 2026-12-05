@@ -62,7 +62,7 @@ export default function Logo({ href = '#top', className = '' }) {
       className={`group/logo inline-flex items-center gap-2.5 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${className}`}
     >
       <LogoMark className="size-9" />
-      <span className="text-[1.05rem] font-extrabold tracking-[-0.03em] text-heading">{company.name}</span>
+      <span className="font-display text-[1.05rem] font-extrabold tracking-[-0.03em] text-heading">{company.name}</span>
     </a>
   );
 }

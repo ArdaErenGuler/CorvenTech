@@ -13,9 +13,10 @@ const BADGES = {
 
 /**
  * İletişim kartı: renkli kanal simgesi, kanal adı, adres ve altta eylem düğmesi. E-posta adresinin
- * yanında kopyala düğmesi durur; kopyalanınca kısa süre onay işareti görünür.
+ * yanında kopyala düğmesi durur; kopyalanınca kısa süre onay işareti görünür. `compact` (açılır pencere)
+ * simgeyi, metni ve düğmeyi tek satıra dizer.
  */
-export default function ContactCard({ channel, primary = false }) {
+export default function ContactCard({ channel, compact = false }) {
   const { id, label, value, url, icon, action, copyable, external } = channel;
   const { showToast } = useUI();
   const [copied, setCopied] = useState(false);
@@ -55,9 +56,56 @@ export default function ContactCard({ channel, primary = false }) {
     showToast(ok ? `${label} adresi kopyalandı.` : 'Kopyalanamadı; adresi seçip elle kopyalayabilirsiniz.');
   }
 
+  const button = (
+    <Button
+      href={url}
+      variant="secondary"
+      size={compact ? 'sm' : 'md'}
+      icon={external ? 'arrow-up-right' : 'arrow-right'}
+      className={compact ? 'w-full justify-center sm:w-auto' : 'w-full justify-center'}
+      {...linkProps}
+    >
+      {action}
+    </Button>
+  );
+
+  const copyButton = copyable && (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={`${label} adresini kopyala`}
+      title="Kopyala"
+      className="grid size-8 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-surface-hover hover:text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    >
+      <Icon name={copied ? 'check' : 'copy'} className={`size-4 ${copied ? 'text-accent-light' : ''}`} strokeWidth={2} />
+    </button>
+  );
+
+  const badge = BADGES[id] ?? BADGES.email;
+
+  if (compact) {
+    return (
+      <div className="flex flex-col gap-4 rounded-lg border border-line bg-ink-soft p-4 transition-colors hover:border-line-accent sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          <span className={`grid size-12 shrink-0 place-items-center rounded-xl ${badge}`}>
+            <Icon name={icon} className="size-6" strokeWidth={1.8} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-muted">{label}</p>
+            <div className="flex items-center gap-1">
+              <p className="min-w-0 font-bold break-words text-heading">{value}</p>
+              {copyButton}
+            </div>
+          </div>
+        </div>
+        {button}
+      </div>
+    );
+  }
+
   return (
     <div className="spotlight group flex h-full flex-col rounded-lg border border-line bg-ink-soft p-6 transition-colors hover:border-line-accent sm:p-7">
-      <span className={`grid size-14 place-items-center rounded-2xl ${BADGES[id] ?? BADGES.email}`}>
+      <span className={`grid size-14 place-items-center rounded-2xl ${badge}`}>
         <Icon name={icon} className="size-7" strokeWidth={1.8} />
       </span>
 
@@ -65,30 +113,10 @@ export default function ContactCard({ channel, primary = false }) {
       <div className="mt-1 flex items-center gap-2">
         {/* Uzun e-posta adresi dar kartta kırpılmasın, gerekirse alt satıra taşsın */}
         <p className="min-w-0 text-lg font-bold break-words text-heading">{value}</p>
-        {copyable && (
-          <button
-            type="button"
-            onClick={copy}
-            aria-label={`${label} adresini kopyala`}
-            title="Kopyala"
-            className="grid size-8 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-surface-hover hover:text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <Icon name={copied ? 'check' : 'copy'} className={`size-4 ${copied ? 'text-accent-light' : ''}`} strokeWidth={2} />
-          </button>
-        )}
+        {copyButton}
       </div>
 
-      <div className="mt-auto pt-7">
-        <Button
-          href={url}
-          variant={primary ? 'primary' : 'secondary'}
-          icon={external ? 'arrow-up-right' : 'arrow-right'}
-          className="w-full justify-center"
-          {...linkProps}
-        >
-          {action}
-        </Button>
-      </div>
+      <div className="mt-auto pt-7">{button}</div>
     </div>
   );
 }
