@@ -38,7 +38,7 @@ float fbm(vec2 p) {
   float v = 0.0;
   float a = 0.5;
   mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < OCTAVES; i++) {
     v += a * noise(p);
     p = m * p;
     a *= 0.5;
@@ -62,8 +62,10 @@ void main() {
   float d = fbm(q * 2.0 + 2.2 * w + vec2(-t * 0.03, -t * 0.07));
   float d2 = fbm(q * 3.5 - 1.5 * w + vec2(t * 0.05, -t * 0.02));
 
-  float smoke = smoothstep(0.36, 0.8, d);
-  float wisps = smoothstep(0.55, 0.88, d2) * 0.8;
+  float smoke = smoothstep(0.3, 0.78, d);
+  float wisps = smoothstep(0.52, 0.86, d2) * 0.85;
+  // arka planda yavaş dönen geniş bulut katmanı: derinlik verir, boşluklar simsiyah kalmaz
+  float haze = smoothstep(0.3, 0.75, fbm(q * 0.7 + w * 0.6 + vec2(t * 0.012, -t * 0.008))) * 0.4;
   float near = exp(-max(sd, 0.0) * 1.8);
   float far = smoothstep(1.4, 0.2, r);
   // yerde biriken sis: monitörün ayağı bunun içine oturur, boynu açıkta kalır
@@ -71,7 +73,7 @@ void main() {
   float hole = mix(1.0, smoothstep(0.0, 0.035, sd), uBurst);
   // patlamadan önce ortayı yoğun bir bulut doldurur, monitör onun arkasında kalır
   float cloud = (1.0 - uBurst) * smoothstep(0.28, 0.68, d) * smoothstep(1.15, 0.05, r) * 1.15;
-  float dens = ((smoke * (0.3 + 1.0 * near) + wisps * (0.45 + 0.8 * near)) * (0.55 + 0.6 * far) + floorFog) * hole + cloud;
+  float dens = ((smoke * (0.45 + 1.0 * near) + wisps * (0.5 + 0.8 * near)) * (0.7 + 0.45 * far) + floorFog + haze) * hole + cloud;
   float rim = exp(-max(sd, 0.0) * 14.0) * hole * uBurst;
 
   // şok dalgası ve parlama: patlamanın ilk anında merkezden yayılan ışık halkası
@@ -88,7 +90,7 @@ void main() {
   col = mix(col, hi, smoothstep(0.62, 0.9, max(d, d2)) * (0.35 + 0.65 * near));
   col += mid * rim * 0.6;
   col = mix(col, hi, clamp(shock * 1.2 + flash, 0.0, 1.0));
-  float a = clamp(dens * 0.82 + rim * 0.35 + shock * 0.7 + flash * 0.6, 0.0, 0.96) * (1.0 - smoothstep(0.75, 1.0, uP));
+  float a = clamp(dens * 0.85 + rim * 0.35 + shock * 0.7 + flash * 0.6, 0.0, 0.96) * (1.0 - smoothstep(0.75, 1.0, uP));
   gl_FragColor = vec4(col * a, a);
 }
 `;
@@ -125,8 +127,13 @@ export function IntroSmoke() {
       gl.compileShader(sh);
       return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
     };
+    // Kalite: güçlü bilgisayarda daha detaylı (5 kat gürültü) ve daha keskin; telefonda ve zayıf
+    // cihazda 4 kat ve daha düşük çözünürlük. Yetişemeyen cihazda akıcılık koruması ayrıca düşürür.
+    const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+    const rich = !weak && window.innerWidth >= 768;
     const vs = shader(gl.VERTEX_SHADER, SMOKE_VERT);
-    const fs = shader(gl.FRAGMENT_SHADER, SMOKE_FRAG);
+    const fs = shader(gl.FRAGMENT_SHADER, `#define OCTAVES ${rich ? 5 : 4}
+${SMOKE_FRAG}`);
     if (!vs || !fs) return undefined;
     const prog = gl.createProgram();
     gl.attachShader(prog, vs);
@@ -143,15 +150,13 @@ export function IntroSmoke() {
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
     const u = Object.fromEntries(['uRes', 'uTime', 'uP', 'uRect', 'uMouse', 'uBurst', 'uFx'].map((n) => [n, gl.getUniformLocation(prog, n)]));
 
-    // Düşük çözünürlük: duman yumuşak olduğu için üçte bir boyutta çizmek yeter (tarayıcı büyütür)
-    let scale = 0.33;
+    // Düşük çözünürlük: duman yumuşak olduğu için ekranın yarısından az boyutta çizmek yeter (tarayıcı büyütür)
+    let scale = 0.4;
     let lowRes = 1;
-    // zayıf cihazda (az çekirdek ya da az bellek) daha da düşük çözünürlük
-    const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
     const resize = () => {
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
-      scale = (w > 1600 ? 0.26 : w < 768 ? 0.3 : 0.33) * (weak ? 0.7 : 1) * lowRes;
+      scale = (rich ? (w > 1600 ? 0.36 : 0.42) : 0.3) * (weak ? 0.75 : 1) * lowRes;
       canvas.width = Math.max(1, Math.round(w * scale));
       canvas.height = Math.max(1, Math.round(h * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
