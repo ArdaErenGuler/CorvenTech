@@ -741,8 +741,17 @@ export function mountHeroScene(canvas, host) {
   let dprCeiling = dpr;
   const layout = { x: 0, y: 0, scale: 1, look: 0.3 };
 
+  // Giriş animasyonunda sahne küçültülmüş monitör ekranında durur: o kadar küçük görünen bir tuvali
+  // tam çözünürlükte çizmek boşa iştir. Çözünürlük ekrandaki boyuta göre (beşte birlik adımlarla) düşer.
+  const introWrap = host.closest('.intro');
+  let introStep = 1;
+  function introResolution() {
+    if (!introWrap || !width) return 1;
+    return Math.min(1, Math.max(0.4, Math.ceil((host.getBoundingClientRect().width / width) * 5) / 5));
+  }
+
   function applySize() {
-    renderer.setPixelRatio(dpr);
+    renderer.setPixelRatio(dpr * introStep);
     renderer.setSize(width, height, false);
   }
 
@@ -872,6 +881,17 @@ export function mountHeroScene(canvas, host) {
   }
 
   function frame(now) {
+    // Açılışta monitör dumanın arkasında görünmezken sahne çizilmez (açılış hareketi de patlamayı bekler)
+    if (introWrap && !introWrap.dataset.burst) {
+      last = now;
+      frameId = requestAnimationFrame(frame);
+      return;
+    }
+    const step = introResolution();
+    if (step !== introStep) {
+      introStep = step;
+      applySize();
+    }
     const delta = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
     elapsed += delta;

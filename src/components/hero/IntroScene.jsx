@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { forced3d, hasSoftwareGL } from './gpu';
 
 /*
  * Giriş sahnesinin efektleri (Hero.jsx > .intro): monitörün çevresinde akan mor duman (WebGL) ve
@@ -36,7 +37,7 @@ float fbm(vec2 p) {
   float v = 0.0;
   float a = 0.5;
   mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 4; i++) {
     v += a * noise(p);
     p = m * p;
     a *= 0.5;
@@ -104,7 +105,9 @@ export function IntroSmoke() {
     const canvas = ref.current;
     const wrap = canvas?.closest('.intro');
     const screen = wrap?.querySelector('.intro-screen');
-    const gl = canvas?.getContext('webgl', {
+    // Ekran kartı kullanılamıyorsa duman takılır: çizilmez, arkadaki mor ışık (CSS) kalır
+    if (!canvas || (hasSoftwareGL() && !forced3d())) return undefined;
+    const gl = canvas.getContext('webgl', {
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
@@ -138,12 +141,15 @@ export function IntroSmoke() {
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
     const u = Object.fromEntries(['uRes', 'uTime', 'uP', 'uRect', 'uMouse', 'uBurst'].map((n) => [n, gl.getUniformLocation(prog, n)]));
 
-    // Düşük çözünürlük: duman yumuşak olduğu için yarı (geniş ekranda daha az) boyutta çizmek yeter
-    let scale = 0.5;
+    // Düşük çözünürlük: duman yumuşak olduğu için üçte bir boyutta çizmek yeter (tarayıcı büyütür)
+    let scale = 0.33;
+    let lowRes = 1;
+    // zayıf cihazda (az çekirdek ya da az bellek) daha da düşük çözünürlük
+    const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
     const resize = () => {
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
-      scale = w > 1600 ? 0.4 : 0.5;
+      scale = (w > 1600 ? 0.26 : w < 768 ? 0.3 : 0.33) * (weak ? 0.7 : 1) * lowRes;
       canvas.width = Math.max(1, Math.round(w * scale));
       canvas.height = Math.max(1, Math.round(h * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -154,6 +160,21 @@ export function IntroSmoke() {
     let last = performance.now();
     // patlama: başladığı an; sayfa zaten patlamış hâlde açıldıysa (geri gelindiyse) doğrudan sonda
     let burstAt = wrap.dataset.burst ? -1e9 : null;
+    let drawnAt = 0;
+
+    // Akıcılık koruması (useIntroZoom, intro:fx): 1. kademede çözünürlük düşer, 2.'de duman kapanır
+    let off = false;
+    const onFx = (event) => {
+      if (event.detail === 1) {
+        lowRes = 0.55;
+        resize();
+      } else if (event.detail >= 2 && !off) {
+        off = true;
+        cancelAnimationFrame(frame);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        canvas.classList.add('is-off');
+      }
+    };
     const onBurst = () => {
       if (burstAt === null) burstAt = performance.now();
       wake();
@@ -161,6 +182,13 @@ export function IntroSmoke() {
 
     const draw = (now) => {
       frame = 0;
+      if (off) return;
+      // duman yavaş akar: saniyede 30 kare yeter, ekran kartının yarı işi kalır
+      if (now - drawnAt < 30) {
+        schedule();
+        return;
+      }
+      drawnAt = now;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const p = Number.parseFloat(wrap.style.getPropertyValue('--p')) || 0;
@@ -211,12 +239,14 @@ export function IntroSmoke() {
     observer.observe(canvas);
     window.addEventListener('scroll', wake, { passive: true });
     window.addEventListener('intro:burst', onBurst);
+    window.addEventListener('intro:fx', onFx);
     document.addEventListener('visibilitychange', wake);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('scroll', wake);
       window.removeEventListener('intro:burst', onBurst);
+      window.removeEventListener('intro:fx', onFx);
       document.removeEventListener('visibilitychange', wake);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
@@ -239,7 +269,7 @@ export function IntroParticles() {
 
     const root = document.documentElement;
     const COUNT = window.innerWidth < 640 ? 40 : 90;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = 1;
     let w = 0;
     let h = 0;
     const stars = Array.from({ length: COUNT }, () => spawn(Math.random()));
@@ -248,9 +278,16 @@ export function IntroParticles() {
     let lastY = window.scrollY;
     let speed = 0;
     let kick = 0; // patlamada parçacıklar bir anlığına ışık çizgisi olup savrulur
+    let off = false; // cihaz yetişemiyorsa (useIntroZoom'un akıcılık koruması, 2. kademe) parçacıklar kapanır
     const onBurst = () => {
       kick = 5;
       wake();
+    };
+    const onLowFx = (event) => {
+      if (event.detail < 2) return;
+      off = true;
+      cancelAnimationFrame(frame);
+      ctx.clearRect(0, 0, w, h);
     };
 
     function spawn(z = 1) {
@@ -325,7 +362,7 @@ export function IntroParticles() {
     };
 
     const schedule = () => {
-      if (!frame && !document.hidden) frame = requestAnimationFrame(tick);
+      if (!frame && !off && !document.hidden) frame = requestAnimationFrame(tick);
     };
     const wake = () => {
       last = performance.now();
@@ -342,12 +379,14 @@ export function IntroParticles() {
     observer.observe(canvas);
     window.addEventListener('scroll', wake, { passive: true });
     window.addEventListener('intro:burst', onBurst);
+    window.addEventListener('intro:fx', onLowFx);
     document.addEventListener('visibilitychange', wake);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('scroll', wake);
       window.removeEventListener('intro:burst', onBurst);
+      window.removeEventListener('intro:fx', onLowFx);
       document.removeEventListener('visibilitychange', wake);
     };
   }, []);

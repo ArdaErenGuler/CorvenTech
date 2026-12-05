@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import HeroCanvas from './HeroCanvas';
+import { forced3d, hasSoftwareGL } from './gpu';
 
 const FADE_MS = 900;
 
 /** 3D sahnenin denenip denenmeyeceği: hareket azaltma, veri tasarrufu ve çok zayıf cihazlarda 2D kalır. */
 function canTry3d() {
   // Test için: adrese ?3d=1 eklenirse cihaz tercihleri yok sayılır (ör. Windows'ta animasyonlar kapalıyken).
-  if (new URLSearchParams(window.location.search).get('3d') === '1') return true;
+  if (forced3d()) return true;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   if (navigator.connection?.saveData) return false;
   if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) return false;
+  // Ekran kartı kullanılamıyorsa (yazılımla çizim) 3D takılır: 2D kalınır
+  if (hasSoftwareGL()) return false;
   return true;
 }
 
@@ -43,6 +46,17 @@ export default function HeroBackdrop() {
       }
     };
 
+    // Akıcılık koruması (useIntroZoom) en son kademede 3D'yi bırakıp hafif 2D sürüme döner
+    const onFx = (event) => {
+      if (event.detail < 3 || !dispose) return;
+      dispose();
+      dispose = null;
+      clearTimeout(fadeTimer);
+      setShowFlat(true);
+      setReady(false);
+    };
+    window.addEventListener('intro:fx', onFx);
+
     // İlk boyama ve etkileşim önceliklidir; 3D, tarayıcı boşa çıkınca yüklenir.
     const idle = window.requestIdleCallback
       ? window.requestIdleCallback(load, { timeout: 2000 })
@@ -53,6 +67,7 @@ export default function HeroBackdrop() {
       if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
       else window.clearTimeout(idle);
       clearTimeout(fadeTimer);
+      window.removeEventListener('intro:fx', onFx);
       dispose?.();
     };
   }, []);

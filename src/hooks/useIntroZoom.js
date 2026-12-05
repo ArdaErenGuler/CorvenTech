@@ -10,6 +10,9 @@ const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 /
  * (navbar ve 3D sahne mesafelerini oradan sayar); animasyon sürerken html[data-intro="active"] olur.
  * Açılıştaki duman patlaması kullanıcı kaydırmaya başlayınca ya da birkaç saniye sonra kendiliğinden
  * bir kez olur: sarmalayıcıya data-burst yazılır ve window'a intro:burst olayı gönderilir.
+ * Akıcılık koruması: giriş ve hero görünürken sayfanın kare süresi izlenir; cihaz yetişemiyorsa
+ * kademe kademe (intro:fx olayı, detail 1-3) dumanın çözünürlüğü düşer, duman ve parçacıklar kapanır,
+ * en sonda 3D sahne hafif 2D sürüme döner. Böylece her cihazda akıcı kalır.
  * Fareli cihazlarda imlecin konumu da yumuşatılarak --mx/--my (-1…1) olarak yazılır: monitör hafifçe
  * döner, uçan kartlar derinliklerine göre kayar.
  */
@@ -27,12 +30,43 @@ export default function useIntroZoom(wrapRef) {
     let frame = 0;
     let progress = 0;
 
+    let burstAt = 0;
     const fireBurst = () => {
       if (wrap.dataset.burst) return;
       wrap.dataset.burst = '1';
+      burstAt = performance.now();
       window.dispatchEvent(new Event('intro:burst'));
     };
     const burstTimer = setTimeout(fireBurst, 3400);
+
+    const startedAt = performance.now();
+    let level = 0;
+    let sampled = 0;
+    let slow = 0;
+    let tickAt = 0;
+    let guardFrame = 0;
+    const guard = (now) => {
+      guardFrame = 0;
+      const gap = now - tickAt;
+      tickAt = now;
+      // yükleme ve patlamanın ilk anı sayılmaz; yalnızca giriş/hero ekrandayken ölçülür
+      const settled = now - startedAt > 1500 && (!burstAt || now - burstAt > 900);
+      if (settled && gap < 250 && window.scrollY < distance + window.innerHeight) {
+        sampled++;
+        if (gap > 22) slow++;
+        if (sampled >= 30) {
+          if (slow > 15) {
+            level++;
+            window.dispatchEvent(new CustomEvent('intro:fx', { detail: level }));
+          }
+          sampled = 0;
+          slow = 0;
+        }
+      }
+      // en son kademeye inildiyse ya da 30 sn boyunca sorun çıkmadıysa izleme biter
+      if (level < 3 && now - startedAt < 30000) guardFrame = requestAnimationFrame(guard);
+    };
+    guardFrame = requestAnimationFrame(guard);
 
     // Fare kayması: hedef konuma her karede biraz yaklaşılır, yerine oturunca döngü durur
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -87,6 +121,7 @@ export default function useIntroZoom(wrapRef) {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(mouse.frame);
       clearTimeout(burstTimer);
+      cancelAnimationFrame(guardFrame);
     };
   }, [wrapRef]);
 }
