@@ -6,14 +6,14 @@ import Reveal from '../components/ui/Reveal';
 import HeroBackdrop from '../components/hero/HeroBackdrop';
 import WordReveal from '../components/ui/WordReveal';
 import { NavbarBar } from '../components/layout/Navbar';
-import { IntroParticles, IntroSmoke } from '../components/hero/IntroScene';
+import { IntroParticles, IntroSmoke, IntroWelcome } from '../components/hero/IntroScene';
 import useIntroZoom from '../hooks/useIntroZoom';
 import { company, hero } from '../data/site';
 
 /**
- * Giriş: site, mor dumanın içinde uzakta duran bir monitörün ekranında açılır. Kaydırdıkça ekrana
- * dalınır (duman dışa açılır, ışık parçacıkları kameraya doğru akar) ve ekran tüm görüntüyü
- * kapladığında hero sitenin kendisi olur. Ekran tam olarak görüntü alanı boyutundadır; monitör kasası
+ * Giriş: önce yoğun mor dumanın içinde "CorvenTech web sitesine hoş geldiniz" yazısı belirir. Kaydırınca
+ * (ya da birkaç saniye sonra) duman bir ışık halkasıyla patlayıp dağılır, arkasındaki monitör yaklaşır.
+ * Kaydırdıkça ekrana dalınır ve ekran tüm görüntüyü kapladığında hero sitenin kendisi olur. Ekran tam olarak görüntü alanı boyutundadır; monitör kasası
  * ekranın dışına çizilir ve sahne küçültülerek başlar, bu yüzden son karede hiçbir sıçrama olmaz.
  * Görünüm index.css > .intro içinde; hareket azaltma tercihinde düz hero olarak görünür.
  */
@@ -94,6 +94,7 @@ export default function Hero() {
         </div>
 
         <IntroSmoke />
+        <IntroWelcome />
 
         <p className="intro-cue" aria-hidden="true">
           Kaydırın

@@ -8,6 +8,8 @@ const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 /
  * (görünüm tamamen CSS'te, index.css > .intro). Hareket azaltma tercihinde animasyon kapalıdır;
  * test için adrese ?3d=1 eklenirse yine açılır. Bitiş noktası html[data-intro-end] olarak paylaşılır
  * (navbar ve 3D sahne mesafelerini oradan sayar); animasyon sürerken html[data-intro="active"] olur.
+ * Açılıştaki duman patlaması kullanıcı kaydırmaya başlayınca ya da birkaç saniye sonra kendiliğinden
+ * bir kez olur: sarmalayıcıya data-burst yazılır ve window'a intro:burst olayı gönderilir.
  * Fareli cihazlarda imlecin konumu da yumuşatılarak --mx/--my (-1…1) olarak yazılır: monitör hafifçe
  * döner, uçan kartlar derinliklerine göre kayar.
  */
@@ -24,6 +26,13 @@ export default function useIntroZoom(wrapRef) {
     let distance = 0;
     let frame = 0;
     let progress = 0;
+
+    const fireBurst = () => {
+      if (wrap.dataset.burst) return;
+      wrap.dataset.burst = '1';
+      window.dispatchEvent(new Event('intro:burst'));
+    };
+    const burstTimer = setTimeout(fireBurst, 3400);
 
     // Fare kayması: hedef konuma her karede biraz yaklaşılır, yerine oturunca döngü durur
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -54,6 +63,7 @@ export default function useIntroZoom(wrapRef) {
       progress = distance ? clamp01(window.scrollY / distance) : 1;
       wrap.style.setProperty('--p', easeInOutCubic(progress).toFixed(4));
       root.dataset.intro = progress < 0.995 ? 'active' : 'done';
+      if (progress > 0.02) fireBurst();
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -76,6 +86,7 @@ export default function useIntroZoom(wrapRef) {
       reduce.removeEventListener('change', onResize);
       cancelAnimationFrame(frame);
       cancelAnimationFrame(mouse.frame);
+      clearTimeout(burstTimer);
     };
   }, [wrapRef]);
 }

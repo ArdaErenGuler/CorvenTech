@@ -19,6 +19,7 @@ uniform float uTime;
 uniform float uP;
 uniform vec4 uRect;
 uniform vec2 uMouse;
+uniform float uBurst;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -45,43 +46,56 @@ float fbm(vec2 p) {
 
 void main() {
   vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  float r = length(uv);
   // ekranın (monitör camının) kenarına işaretli uzaklık: içi negatif
   vec2 rc = (gl_FragCoord.xy - uRect.xy) / uRes.y;
   vec2 bd = abs(rc) - uRect.zw / uRes.y;
   float sd = length(max(bd, 0.0)) + min(max(bd.x, bd.y), 0.0);
 
-  // yaklaştıkça duman dışa doğru açılır
-  vec2 q = uv / (1.0 + uP * 2.5) + uMouse * 0.03;
+  // patlamada duman merkezden dışa savrulur, sonra monitörün çevresine geri çöker; yaklaştıkça açılır
+  float push = 0.3 * uBurst + 1.3 * sin(uBurst * 3.14159);
+  vec2 q = uv / (1.0 + uP * 2.5 + push) + uMouse * 0.03;
   float t = uTime;
   vec2 w = vec2(fbm(q * 1.4 + vec2(0.0, -t * 0.05)), fbm(q * 1.4 + vec2(5.2 + t * 0.04, 1.3)));
   float d = fbm(q * 2.0 + 2.2 * w + vec2(-t * 0.03, -t * 0.07));
   float d2 = fbm(q * 3.5 - 1.5 * w + vec2(t * 0.05, -t * 0.02));
 
-  float smoke = smoothstep(0.45, 0.86, d);
-  float wisps = smoothstep(0.6, 0.92, d2) * 0.7;
+  float smoke = smoothstep(0.36, 0.8, d);
+  float wisps = smoothstep(0.55, 0.88, d2) * 0.8;
   float near = exp(-max(sd, 0.0) * 1.8);
-  float far = smoothstep(1.4, 0.2, length(uv));
+  float far = smoothstep(1.4, 0.2, r);
   // yerde biriken sis: monitörün ayağı bunun içine oturur, boynu açıkta kalır
-  float floorFog = smoothstep(-0.2, -0.48, uv.y) * smoothstep(0.35, 0.8, d) * 0.8;
-  float hole = smoothstep(0.0, 0.035, sd);
-  float dens = ((smoke * (0.15 + 0.9 * near) + wisps * (0.3 + 0.7 * near)) * (0.4 + 0.6 * far) + floorFog) * hole;
-  float rim = exp(-max(sd, 0.0) * 14.0) * hole;
+  float floorFog = smoothstep(-0.2, -0.48, uv.y) * smoothstep(0.35, 0.8, d) * 0.85;
+  float hole = mix(1.0, smoothstep(0.0, 0.035, sd), uBurst);
+  // patlamadan önce ortayı yoğun bir bulut doldurur, monitör onun arkasında kalır
+  float cloud = (1.0 - uBurst) * smoothstep(0.28, 0.68, d) * smoothstep(1.15, 0.05, r) * 1.15;
+  float dens = ((smoke * (0.3 + 1.0 * near) + wisps * (0.45 + 0.8 * near)) * (0.55 + 0.6 * far) + floorFog) * hole + cloud;
+  float rim = exp(-max(sd, 0.0) * 14.0) * hole * uBurst;
 
-  vec3 deep = vec3(0.1, 0.02, 0.28);
-  vec3 mid = vec3(0.45, 0.18, 0.95);
-  vec3 hi = vec3(0.85, 0.75, 1.0);
-  vec3 col = mix(deep, mid, smoothstep(0.42, 0.78, d));
+  // şok dalgası ve parlama: patlamanın ilk anında merkezden yayılan ışık halkası
+  float live = step(0.001, uBurst) * (1.0 - uBurst);
+  float shock = exp(-pow((r - uBurst * 1.6) / 0.09, 2.0)) * live * (0.6 + 0.4 * d);
+  float flash = exp(-uBurst * 9.0) * step(0.001, uBurst) * smoothstep(1.2, 0.0, r);
+
+  vec3 deep = vec3(0.1, 0.02, 0.3);
+  vec3 mid = vec3(0.47, 0.18, 0.96);
+  vec3 pink = vec3(0.78, 0.32, 0.92);
+  vec3 hi = vec3(0.9, 0.82, 1.0);
+  vec3 col = mix(deep, mid, smoothstep(0.4, 0.76, d));
+  col = mix(col, pink, smoothstep(0.62, 0.9, d2) * 0.35);
   col = mix(col, hi, smoothstep(0.62, 0.9, max(d, d2)) * (0.35 + 0.65 * near));
   col += mid * rim * 0.6;
-  float a = clamp(dens * 0.75 + rim * 0.35, 0.0, 0.85) * (1.0 - smoothstep(0.75, 1.0, uP));
+  col = mix(col, hi, clamp(shock * 1.2 + flash, 0.0, 1.0));
+  float a = clamp(dens * 0.82 + rim * 0.35 + shock * 0.7 + flash * 0.6, 0.0, 0.96) * (1.0 - smoothstep(0.75, 1.0, uP));
   gl_FragColor = vec4(col * a, a);
 }
 `;
 
 /**
- * Mor duman: monitörün çevresinde yavaşça kıvrılıp yükselen, tabanda yere çöken sis. Monitör camının
- * içine girmez (sitenin okunurluğu bozulmasın), kenarında ekranın ışığıyla parlar. Kaydırdıkça dışa
- * açılıp kaybolur. WebGL yoksa çizilmez; arkadaki mor ışık (CSS) yine görünür.
+ * Mor duman: açılışta ortayı yoğun bir bulut doldurur ve monitörü saklar. "Patlama" anında
+ * (useIntroZoom, intro:burst olayı) bir ışık halkasıyla dışa savrulur ve monitör ortaya çıkar; sonra
+ * monitörün çevresinde kıvrılıp yükselir, tabanda yere çöker. Monitör camının içine girmez (site
+ * okunur kalsın), kenarında ekranın ışığıyla parlar. Kaydırdıkça dışa açılıp kaybolur. WebGL yoksa çizilmez; arkadaki mor ışık (CSS) yine görünür.
  */
 export function IntroSmoke() {
   const ref = useRef(null);
@@ -122,7 +136,7 @@ export function IntroSmoke() {
     const aPos = gl.getAttribLocation(prog, 'aPos');
     gl.enableVertexAttribArray(aPos);
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-    const u = Object.fromEntries(['uRes', 'uTime', 'uP', 'uRect', 'uMouse'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+    const u = Object.fromEntries(['uRes', 'uTime', 'uP', 'uRect', 'uMouse', 'uBurst'].map((n) => [n, gl.getUniformLocation(prog, n)]));
 
     // Düşük çözünürlük: duman yumuşak olduğu için yarı (geniş ekranda daha az) boyutta çizmek yeter
     let scale = 0.5;
@@ -138,6 +152,12 @@ export function IntroSmoke() {
     let frame = 0;
     let time = Math.random() * 50;
     let last = performance.now();
+    // patlama: başladığı an; sayfa zaten patlamış hâlde açıldıysa (geri gelindiyse) doğrudan sonda
+    let burstAt = wrap.dataset.burst ? -1e9 : null;
+    const onBurst = () => {
+      if (burstAt === null) burstAt = performance.now();
+      wake();
+    };
 
     const draw = (now) => {
       frame = 0;
@@ -148,13 +168,16 @@ export function IntroSmoke() {
         gl.clear(gl.COLOR_BUFFER_BIT);
         return;
       }
-      time = (time + dt * (1 + p * 6)) % 1000;
+      const burst = burstAt === null ? 0 : 1 - (1 - Math.min(1, (now - burstAt) / 1800)) ** 3;
+      // patlama sırasında duman hızla çalkalanır
+      time = (time + dt * (1 + p * 6 + (burstAt === null ? 0 : (1 - burst) * 14))) % 1000;
 
       const box = canvas.getBoundingClientRect();
       const r = screen.getBoundingClientRect();
       gl.uniform2f(u.uRes, canvas.width, canvas.height);
       gl.uniform1f(u.uTime, time);
       gl.uniform1f(u.uP, p);
+      gl.uniform1f(u.uBurst, burst);
       gl.uniform4f(
         u.uRect,
         (r.left + r.width / 2 - box.left) * scale,
@@ -182,11 +205,13 @@ export function IntroSmoke() {
     schedule();
     window.addEventListener('resize', resize);
     window.addEventListener('scroll', wake, { passive: true });
+    window.addEventListener('intro:burst', onBurst);
     document.addEventListener('visibilitychange', wake);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', wake);
+      window.removeEventListener('intro:burst', onBurst);
       document.removeEventListener('visibilitychange', wake);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
@@ -217,6 +242,11 @@ export function IntroParticles() {
     let last = performance.now();
     let lastY = window.scrollY;
     let speed = 0;
+    let kick = 0; // patlamada parçacıklar bir anlığına ışık çizgisi olup savrulur
+    const onBurst = () => {
+      kick = 5;
+      wake();
+    };
 
     function spawn(z = 1) {
       return { x: (Math.random() - 0.5) * 2.4, y: (Math.random() - 0.5) * 1.6, z: 0.15 + z * 0.85, pz: 0, tint: Math.random() < 0.3 };
@@ -248,7 +278,8 @@ export function IntroParticles() {
       const cx = w / 2;
       const cy = h * 0.46;
       const f = Math.max(w, h) * 0.38;
-      const dz = (0.025 + speed * 0.55) * dt;
+      kick *= 0.94 ** (dt * 60);
+      const dz = (0.025 + (speed + kick) * 0.55) * dt;
 
       for (const s of stars) {
         s.pz = s.z;
@@ -300,14 +331,37 @@ export function IntroParticles() {
     schedule();
     window.addEventListener('resize', resize);
     window.addEventListener('scroll', wake, { passive: true });
+    window.addEventListener('intro:burst', onBurst);
     document.addEventListener('visibilitychange', wake);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', wake);
+      window.removeEventListener('intro:burst', onBurst);
       document.removeEventListener('visibilitychange', wake);
     };
   }, []);
 
   return <canvas ref={ref} className="intro-particles" aria-hidden="true" />;
+}
+
+/** Açılış yazısı: kelime kelime belirir; patlamada kameraya doğru büyüyüp kaybolur (index.css). */
+export function IntroWelcome() {
+  const words = ['web', 'sitesine', 'hoş', 'geldiniz'];
+  return (
+    <div className="intro-welcome">
+      <p className="welcome-text">
+        <span className="welcome-brand" style={{ '--i': 0 }}>
+          CorvenTech
+        </span>
+        <span className="welcome-line">
+          {words.map((word, i) => (
+            <span key={word} className="welcome-word" style={{ '--i': i + 1 }}>
+              {word}
+            </span>
+          ))}
+        </span>
+      </p>
+    </div>
+  );
 }
