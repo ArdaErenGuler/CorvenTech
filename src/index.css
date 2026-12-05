@@ -232,19 +232,22 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
-   Giriş animasyonu: monitörün içine girme (Hero.jsx, useIntroZoom.js)
-   Ekran (.intro-screen) tam olarak görüntü alanı boyutundadır; kasa ekranın dışına çizilir.
-   Sahne --k0 ölçeğinde başlar ve --p (0 → 1) ile 1'e büyür: son karede ekran görüntü alanının
-   kendisi olur, kasa ekranın dışında kalır. --p kaydırmayla JS'ten gelir, varsayılanı 0'dır.
+   Giriş sahnesi: masadaki monitörün içine girme (Hero.jsx, IntroScene.jsx, useIntroZoom.js)
+   Ekran (.intro-screen) tam olarak görüntü alanı boyutundadır; kasa, ayak ve masa ekranın dışına
+   çizilir. Sahne --k0 ölçeğinde başlar ve --p (0 → 1) ile 1'e büyür: son karede ekran görüntü
+   alanının kendisi olur. --p kaydırmayla, --mx/--my (-1…1) fareyle JS'ten gelir.
    --------------------------------------------------------------------------------------------- */
 .intro {
   --p: 0;
-  --intro-d: 130svh; /* animasyonun kaydırma mesafesi */
-  --k0: 0.6; /* başlangıç ölçeği */
-  --lift: -6svh; /* başlangıçta monitör + ayak birlikte ortalansın diye yukarı kaydırma */
-  --tilt: 7deg; /* başlangıçta ekranın hafif geriye yatıklığı */
-  --bz: max(12px, 1.4vw); /* kasa kalınlığı (ölçeklenmeden önce) */
-  --scr-r: 14px;
+  --mx: 0;
+  --my: 0;
+  --intro-d: 140svh; /* animasyonun kaydırma mesafesi */
+  --k0: 0.54; /* başlangıç ölçeği */
+  --lift: -9svh; /* başlangıçta monitör, ayak ve klavye birlikte ortalansın diye yukarı kaydırma */
+  --tilt: 6deg; /* başlangıçta ekranın hafif geriye yatıklığı */
+  --bz: max(10px, 1.1vw); /* siyah cam çerçeve kalınlığı (ölçeklenmeden önce) */
+  --scr-r: 10px;
+  --gone: calc((1 - var(--p)) * 25); /* son karede birden kaybolan parçaların opaklığı */
   position: relative;
   height: calc(100svh + var(--intro-d));
 }
@@ -263,12 +266,38 @@
   overflow: hidden;
   perspective: 2400px;
 }
+
+/* Oda: monitörün arkasındaki duvar, tavandan inen yumuşak bir ışık */
+.intro-room {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 38% at 50% 8%, rgb(255 255 255 / 0.05), transparent 70%),
+    radial-gradient(ellipse 80% 70% at 50% 40%, #151518 0%, #0b0b0d 60%, #070708 100%);
+  opacity: var(--gone);
+}
+.intro-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .intro-stage {
   position: absolute;
   inset: 0;
   transform-origin: 50% 50%;
-  transform: translateY(calc(var(--lift) * (1 - var(--p)))) rotateX(calc(var(--tilt) * (1 - var(--p))))
-    scale(calc(var(--k0) + (1 - var(--k0)) * var(--p)));
+  transform: translateY(calc(var(--lift) * (1 - var(--p))))
+    rotateX(calc((var(--tilt) - var(--my) * 2deg) * (1 - var(--p))))
+    rotateY(calc(var(--mx) * 3deg * (1 - var(--p)))) scale(calc(var(--k0) + (1 - var(--k0)) * var(--p)));
+  animation: intro-rise 1.6s var(--ease-out-expo) both;
+}
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    translate: 0 6svh;
+  }
 }
 
 /* Ekran: sitenin kendisi. Zemin, sayfanın zemininin aynısıdır ve en sonda saydamlaşır; ekran
@@ -280,7 +309,6 @@
   align-items: safe center;
   isolation: isolate;
   border-radius: calc(var(--scr-r) * (1 - var(--p)));
-  box-shadow: 0 0 0 1px rgb(255 255 255 / calc(0.08 * (1 - var(--p))));
 }
 .intro-screen::before {
   content: "";
@@ -289,15 +317,67 @@
   z-index: -1;
   background-color: var(--color-ink);
   background-image: radial-gradient(ellipse 110rem 70rem at 50% -8rem, #19191c 0%, var(--color-ink) 72%);
-  opacity: calc((1 - var(--p)) * 25);
+  opacity: var(--gone);
 }
+/* Cam yansıması: fareyle hafifçe kayar, yaklaştıkça kaybolur */
 .intro-glare {
   position: absolute;
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  background: linear-gradient(118deg, rgb(255 255 255 / 0.07) 0%, rgb(255 255 255 / 0.015) 32%, transparent 46%);
+  background: linear-gradient(
+    112deg,
+    transparent 18%,
+    rgb(255 255 255 / 0.075) 30%,
+    rgb(255 255 255 / 0.02) 42%,
+    transparent 52%,
+    rgb(255 255 255 / 0.03) 64%,
+    transparent 72%
+  );
+  background-size: 180% 100%;
+  background-position: calc(40% - var(--mx) * 12%) 0;
   opacity: calc(1 - var(--p) * 1.6);
+}
+/* Açılışta ekran karanlıktan yanar */
+.intro-power {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: #000;
+  animation: intro-power 1.5s 0.35s ease-out both;
+}
+.intro-power::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 40% at 50% 50%, rgb(255 255 255 / 0.22), transparent 70%);
+  animation: intro-bloom 1.5s 0.35s ease-out both;
+}
+@keyframes intro-power {
+  0% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes intro-bloom {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.02);
+  }
+  30% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  to {
+    opacity: 0;
+  }
 }
 .intro-fakebar {
   position: absolute;
@@ -305,55 +385,486 @@
   z-index: 50;
 }
 
-/* Kasa: koyu grafit, ince parlak kenar, altında mor bir ışık (tek vurgu rengi) */
+/* Cihaz: ekranın dışına çizilen her şey (arka ışık, masa, ayak, kasa); son karede birden kaybolur */
 .intro-device {
   position: absolute;
   inset: calc(-1 * var(--bz));
-  border-radius: calc(var(--scr-r) + var(--bz) * 0.7);
-  background: linear-gradient(165deg, #2c2c31 0%, #151517 48%, #1c1c20 100%);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.08),
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 60px 120px -40px rgb(0 0 0 / 0.9),
-    0 30px 180px -40px rgb(124 58 237 / 0.4);
-  /* ekran saydamlaşırken kasa arkadan görünmesin */
-  opacity: calc((1 - var(--p)) * 25);
+  isolation: isolate;
+  opacity: var(--gone);
 }
+/* Monitörün arkasındaki mor LED şerit duvara vurur (tek vurgu rengi) */
+.intro-bias {
+  position: absolute;
+  inset: -16% -12% -6%;
+  background:
+    radial-gradient(ellipse 50% 50% at 50% 48%, rgb(124 58 237 / 0.7), rgb(124 58 237 / 0.22) 48%, transparent 72%);
+  animation: intro-breathe 6s ease-in-out infinite alternate;
+}
+@keyframes intro-breathe {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Kasa: siyah cam çerçeve, fırçalanmış alüminyum kenar, üstte kamera */
+.intro-case {
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: calc(var(--scr-r) + var(--bz) * 0.55);
+  background:
+    linear-gradient(#060607, #060607) padding-box,
+    linear-gradient(165deg, #b4b4bc 0%, #55555c 22%, #26262b 50%, #3d3d43 78%, #8b8b93 100%) border-box;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 0 -1px rgb(0 0 0 / 0.6),
+    0 70px 120px -50px rgb(0 0 0 / 0.95);
+}
+.intro-cam {
+  position: absolute;
+  top: calc(var(--bz) / 2 - 3px);
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3b4a6b 0 18%, #0b0d14 45%, #000 70%);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+/* Ayak: monitörün arkasından inen alüminyum boyun ve masaya oturan yassı taban */
 .intro-stand {
   position: absolute;
-  top: 100%;
+  top: calc(100% - 4px);
   left: 50%;
-  width: 15%;
-  height: 15%;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, #121214 0%, #2a2a2f 45%, #222226 60%, #111113 100%);
-  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+  width: 16%;
+  height: 12.5%;
+  translate: -50% 0;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.75) 0%, transparent 30%),
+    linear-gradient(90deg, #1a1a1d 0%, #4b4b52 14%, #303035 40%, #2a2a2f 60%, #505058 86%, #19191c 100%);
+  clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
 }
 .intro-base {
   position: absolute;
-  top: calc(115% - 2px);
+  top: calc(112.5% - 6px);
   left: 50%;
-  width: 34%;
-  height: 2.6%;
-  transform: translateX(-50%);
-  border-radius: 6px 6px 14px 14px;
-  background: linear-gradient(180deg, #3a3a40 0%, #1b1b1e 55%, #101012 100%);
-  box-shadow: 0 34px 60px -14px rgb(0 0 0 / 0.95);
+  width: 24%;
+  height: 3.4%;
+  translate: -50% 0;
+  border-radius: 40% 40% 10px 10px / 60% 60% 10px 10px;
+  background: linear-gradient(180deg, #74747c 0%, #3b3b41 30%, #232327 70%, #121214 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
 }
 .intro-base::after {
-  /* masaya düşen hafif mor yansıma */
+  /* tabanın masaya düşen gölgesi */
   content: "";
   position: absolute;
-  inset: 60% -40% -260%;
+  inset: 70% -14% -110%;
   z-index: -1;
-  background: radial-gradient(ellipse at 50% 30%, rgb(124 58 237 / 0.22), transparent 65%);
+  background: radial-gradient(ellipse 50% 50% at 50% 30%, rgb(0 0 0 / 0.85), transparent 70%);
+}
+
+/* Masa: monitörün önünde uzanan koyu yüzey; ekranın mor/beyaz ışığı üstüne düşer */
+.intro-desk {
+  position: absolute;
+  top: 108.5%;
+  left: 0;
+  right: 0;
+  height: 44%;
+  z-index: -1;
+}
+.intro-desk::before {
+  content: "";
+  position: absolute;
+  inset: 0 -90% -40%;
+  background:
+    radial-gradient(ellipse 22% 34% at 50% 0%, rgb(167 139 250 / 0.16), transparent 75%),
+    radial-gradient(ellipse 30% 60% at 50% 0%, rgb(255 255 255 / 0.045), transparent 70%),
+    linear-gradient(180deg, #18181b 0%, #0f0f11 22%, #0a0a0b 60%, #070708 100%);
+  -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 45%, transparent 80%);
+  mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 45%, transparent 80%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+/* Masadaki eşyalar yukarıdan çizilir; hepsi aynı düzlemde, aynı perspektifle yatırılır */
+.intro-desk {
+  perspective: 1000px;
+  perspective-origin: 50% -80%;
+}
+.desk-plane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 210%;
+  transform-origin: 50% 0;
+  transform: rotateX(70deg);
+}
+.desk-plane > * {
+  position: absolute;
+}
+.desk-keyboard {
+  top: 12%;
+  left: 50%;
+  width: 42%;
+  aspect-ratio: 2.75;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2%;
+  padding: 1.6% 1.8% 2%;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #3a3a40 0%, #222226 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -2px 0 rgb(0 0 0 / 0.5),
+    0 30px 40px -10px rgb(0 0 0 / 0.9);
+}
+.desk-keyboard::after {
+  /* ekranın ışığı klavyenin üst kenarına vurur */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgb(167 139 250 / 0.16), transparent 45%);
+  pointer-events: none;
+}
+.kb-row {
+  display: flex;
+  flex: 1;
+  gap: 1.1%;
+}
+.kb-row--fn {
+  flex: 0.62;
+}
+.kb-row i {
+  flex-basis: 0;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #17171a 0%, #0d0d0f 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 1px 0 rgb(0 0 0 / 0.6);
+}
+.desk-mouse {
+  top: 15%;
+  left: 75%;
+  width: 4.4%;
+  aspect-ratio: 0.56;
+  border-radius: 46% 46% 44% 44% / 30% 30% 34% 34%;
+  background:
+    radial-gradient(ellipse 40% 26% at 50% 18%, rgb(255 255 255 / 0.22), transparent 70%),
+    linear-gradient(180deg, #3c3c42 0%, #1d1d21 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 24px 26px -8px rgb(0 0 0 / 0.9);
+}
+.desk-mug {
+  top: 7%;
+  left: 17%;
+  width: 6.4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #2a170d 0 50%, #3a3a40 53% 60%, #1c1c20 66%, #121214 100%);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.18),
+    0 22px 24px -6px rgb(0 0 0 / 0.9);
+}
+.desk-mug i {
+  position: absolute;
+  top: 34%;
+  right: -22%;
+  width: 30%;
+  height: 32%;
+  border: 0.45vw solid #2b2b30;
+  border-left: 0;
+  border-radius: 0 50% 50% 0;
 }
 .intro-island {
   display: none;
 }
+
+/* Uçan arayüz parçaları: monitörün önünde ve arkasında derinliğe dağılmış kartlar. Kaydırdıkça
+   kameraya doğru uçup dışa açılırlar; fare oynadıkça derinliklerine göre kayarlar. */
+.intro-fly {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  perspective: 1100px;
+  perspective-origin: 50% 46%;
+  font-size: clamp(10px, 0.78vw, 13px);
+}
+.fly {
+  --s: calc(1 + var(--p) * 2);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%)
+    translate3d(
+      calc(var(--x) * var(--s) - var(--mx) * var(--d) * 16px),
+      calc(var(--y) * var(--s) + var(--lift) * (1 - var(--p)) - var(--my) * var(--d) * 12px),
+      calc(var(--z) * 1px + var(--p) * 1500px)
+    );
+  opacity: calc(1 - var(--p) * 2.6);
+}
+.fly-in {
+  animation: fly-in 1.4s var(--delay) var(--ease-out-expo) both;
+}
+@keyframes fly-in {
+  from {
+    opacity: 0;
+    scale: 0.55;
+    translate: 0 40px;
+  }
+}
+.fly-bob {
+  animation: fly-bob var(--bob) ease-in-out infinite alternate;
+}
+@keyframes fly-bob {
+  from {
+    translate: 0 -7px;
+    rotate: -1.2deg;
+  }
+  to {
+    translate: 0 7px;
+    rotate: 1.2deg;
+  }
+}
+.intro-fly--back .fly-bob {
+  opacity: 0.75;
+}
+.fly-card {
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 10px;
+  background: rgb(20 20 23 / 0.94);
+  color: var(--color-body);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 34px 70px -24px rgb(0 0 0 / 0.9),
+    0 0 0 1px rgb(0 0 0 / 0.35);
+}
+.fly-label {
+  font-size: 0.85em;
+  color: var(--color-dim);
+}
+.fly-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  height: 2.2em;
+  padding: 0 0.8em;
+  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  background: #18181b;
+}
+.fly-bar i {
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: #3f3f46;
+}
+.fly-bar span {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.15em 0.9em;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.05);
+  font-size: 0.82em;
+  color: var(--color-dim);
+  white-space: nowrap;
+}
+.fly-browser {
+  width: 22em;
+}
+.fly-browser img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+}
+.fly-code {
+  width: 23em;
+}
+.fly-code pre {
+  margin: 0;
+  padding: 1em 1.2em 1.2em;
+  font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+  font-size: 0.95em;
+  line-height: 1.65;
+  color: #d4d4d8;
+  white-space: pre;
+}
+.c-k {
+  color: #c4b5fd;
+}
+.c-s {
+  color: #86efac;
+}
+.c-f {
+  color: #fafafa;
+  font-weight: 600;
+}
+.c-n {
+  color: #fbbf24;
+}
+.fly-caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.18em;
+  background: var(--color-accent-light);
+  animation: fly-caret 1.1s steps(1) infinite;
+}
+@keyframes fly-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.fly-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.8em 1.3em 0.8em 0.8em;
+}
+.fly-toast-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: 8px;
+  background: rgb(34 197 94 / 0.14);
+}
+.fly-toast-icon svg {
+  width: 1.3em;
+  fill: none;
+  stroke: #4ade80;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fly-toast-title {
+  font-weight: 700;
+  color: var(--color-heading);
+}
+.fly-stats {
+  width: 17em;
+  padding: 1em 1.1em 0.4em;
+}
+.fly-stats-num {
+  margin-top: 0.2em;
+  font-family: var(--font-display);
+  font-size: 1.9em;
+  font-weight: 800;
+  color: var(--color-heading);
+}
+.fly-stats-num span {
+  margin-left: 0.3em;
+  font-family: var(--font-sans);
+  font-size: 0.45em;
+  font-weight: 600;
+  color: #4ade80;
+}
+.fly-stats svg {
+  display: block;
+  width: 100%;
+  height: 3.8em;
+  margin-top: 0.4em;
+}
+.fly-cursor {
+  display: flex;
+  align-items: flex-start;
+}
+.fly-cursor svg {
+  width: 1.7em;
+  height: 1.7em;
+  fill: var(--color-accent);
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.fly-cursor span {
+  margin: 1.3em 0 0 -0.2em;
+  padding: 0.3em 0.7em;
+  border-radius: 6px;
+  background: var(--color-accent);
+  font-size: 0.95em;
+  font-weight: 600;
+  color: #fff;
+  box-shadow: 0 10px 24px -8px rgb(124 58 237 / 0.8);
+}
+.fly-cursor--light svg {
+  fill: #fafafa;
+  stroke: #0a0a0b;
+}
+.fly-cursor--light span {
+  background: #fafafa;
+  color: #0a0a0b;
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.8);
+}
+.fly-live {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.5em 1em 0.5em 0.8em;
+  border-radius: 999px;
+  font-size: 0.92em;
+  font-weight: 600;
+  color: var(--color-heading);
+}
+.fly-live i {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: fly-pulse 2s ease-out infinite;
+}
+@keyframes fly-pulse {
+  from {
+    box-shadow: 0 0 0 0 rgb(74 222 128 / 0.6);
+  }
+  to {
+    box-shadow: 0 0 0 0.8em rgb(74 222 128 / 0);
+  }
+}
+.fly-type {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  padding: 1em 1.3em;
+}
+.fly-type-aa {
+  font-family: var(--font-display);
+  font-size: 3.4em;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-heading);
+}
+.fly-type-name {
+  margin-top: 0.1em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--color-heading);
+}
+.fly-swatches {
+  display: flex;
+  gap: 0.35em;
+  margin-top: 0.6em;
+}
+.fly-swatches i {
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
 .intro-cue {
   position: absolute;
-  bottom: max(1.25rem, 3svh);
+  bottom: max(1rem, 2.4svh);
   left: 50%;
   display: flex;
   align-items: center;
@@ -376,22 +887,37 @@
   }
 }
 
-/* Dikey ekran (telefon, dik tablet): monitör yerine ince kasalı bir telefon; ayak yok, üstte kamera */
+/* Dar ekranda kartlar küçülür ve bir kısmı gizlenir */
+@media (max-width: 1023px) {
+  .fly-hide-sm {
+    display: none;
+  }
+}
+
+/* Dikey ekran (telefon, dik tablet): monitör yerine ince kasalı bir telefon; masa ve ayak yok */
 @media (max-aspect-ratio: 4/5) {
   .intro {
-    --intro-d: 110svh;
-    --k0: 0.74;
-    --lift: -2svh;
+    --intro-d: 120svh;
+    --k0: 0.66;
+    --lift: -1svh;
     --tilt: 0deg;
     --bz: 11px;
     --scr-r: 40px;
   }
-  .intro-device {
+  .intro-case {
     border-radius: calc(var(--scr-r) + var(--bz));
-    background: linear-gradient(160deg, #34343a 0%, #17171a 40%, #0d0d0f 100%);
+    border-width: 2.5px;
+    background:
+      linear-gradient(#060607, #060607) padding-box,
+      linear-gradient(160deg, #a1a1aa 0%, #45454b 30%, #1c1c20 60%, #6b6b73 100%) border-box;
   }
+  .intro-bias {
+    inset: -10% -30%;
+  }
+  .intro-desk,
   .intro-stand,
-  .intro-base {
+  .intro-base,
+  .intro-cam {
     display: none;
   }
   .intro-island {
@@ -409,6 +935,33 @@
     background: #000;
     opacity: calc(1 - var(--p) * 5);
   }
+  .intro-fly {
+    font-size: 8.5px;
+    perspective-origin: 50% 50%;
+  }
+  .fly {
+    --s: calc(1.12 + var(--p) * 2);
+  }
+  .fly-code-wrap,
+  .fly-stats-wrap {
+    --y: 30vh !important;
+  }
+  .fly-live-wrap {
+    --y: -36vh !important;
+  }
+  .fly-toast-wrap {
+    --x: 17vw !important;
+    --y: -27vh !important;
+  }
+  .fly-hide-portrait {
+    display: none;
+  }
+}
+
+/* Animasyon bitince ekranın dışındaki her şey tamamen kaldırılır: sürekli dönen süs animasyonları
+   sayfanın geri kalanında işlemciyi ve ekran kartını yormasın */
+html[data-intro="done"] :is(.intro-room, .intro-particles, .intro-fly, .intro-device, .intro-cue) {
+  display: none;
 }
 
 /* Navbar giriş animasyonu sürerken gizli; bitince ekrandaki kopyasının tam üstünde belirir */
@@ -444,12 +997,14 @@ html.intro-force[data-intro="active"] .site-header {
     overflow: visible;
     transform: none;
     perspective: none;
+    animation: none;
   }
   html:not(.intro-force) .intro-screen {
     position: relative;
     min-height: 88vh;
   }
-  html:not(.intro-force) :is(.intro-device, .intro-island, .intro-cue, .intro-fakebar, .intro-glare) {
+  html:not(.intro-force)
+    :is(.intro-room, .intro-particles, .intro-fly, .intro-device, .intro-island, .intro-cue, .intro-fakebar, .intro-glare, .intro-power) {
     display: none;
   }
 }

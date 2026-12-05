@@ -8,6 +8,8 @@ const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 /
  * (görünüm tamamen CSS'te, index.css > .intro). Hareket azaltma tercihinde animasyon kapalıdır;
  * test için adrese ?3d=1 eklenirse yine açılır. Bitiş noktası html[data-intro-end] olarak paylaşılır
  * (navbar ve 3D sahne mesafelerini oradan sayar); animasyon sürerken html[data-intro="active"] olur.
+ * Fareli cihazlarda imlecin konumu da yumuşatılarak --mx/--my (-1…1) olarak yazılır: monitör hafifçe
+ * döner, uçan kartlar derinliklerine göre kayar.
  */
 export default function useIntroZoom(wrapRef) {
   useEffect(() => {
@@ -21,6 +23,25 @@ export default function useIntroZoom(wrapRef) {
 
     let distance = 0;
     let frame = 0;
+    let progress = 0;
+
+    // Fare kayması: hedef konuma her karede biraz yaklaşılır, yerine oturunca döngü durur
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const mouse = { x: 0, y: 0, tx: 0, ty: 0, frame: 0 };
+    const follow = () => {
+      mouse.frame = 0;
+      mouse.x += (mouse.tx - mouse.x) * 0.07;
+      mouse.y += (mouse.ty - mouse.y) * 0.07;
+      wrap.style.setProperty('--mx', mouse.x.toFixed(4));
+      wrap.style.setProperty('--my', mouse.y.toFixed(4));
+      if (Math.abs(mouse.tx - mouse.x) + Math.abs(mouse.ty - mouse.y) > 0.002) mouse.frame = requestAnimationFrame(follow);
+    };
+    const onPointer = (event) => {
+      if (!fine.matches || progress >= 1) return;
+      mouse.tx = (event.clientX / window.innerWidth) * 2 - 1;
+      mouse.ty = (event.clientY / window.innerHeight) * 2 - 1;
+      if (!mouse.frame) mouse.frame = requestAnimationFrame(follow);
+    };
 
     const measure = () => {
       const enabled = root.classList.contains('intro-force') || !reduce.matches;
@@ -30,7 +51,7 @@ export default function useIntroZoom(wrapRef) {
 
     const update = () => {
       frame = 0;
-      const progress = distance ? clamp01(window.scrollY / distance) : 1;
+      progress = distance ? clamp01(window.scrollY / distance) : 1;
       wrap.style.setProperty('--p', easeInOutCubic(progress).toFixed(4));
       root.dataset.intro = progress < 0.995 ? 'active' : 'done';
     };
@@ -46,12 +67,15 @@ export default function useIntroZoom(wrapRef) {
     update();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', onResize);
+    window.addEventListener('pointermove', onPointer, { passive: true });
     reduce.addEventListener('change', onResize);
     return () => {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointermove', onPointer);
       reduce.removeEventListener('change', onResize);
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(mouse.frame);
     };
   }, [wrapRef]);
 }

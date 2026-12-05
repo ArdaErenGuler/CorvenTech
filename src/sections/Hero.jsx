@@ -6,12 +6,14 @@ import Reveal from '../components/ui/Reveal';
 import HeroBackdrop from '../components/hero/HeroBackdrop';
 import WordReveal from '../components/ui/WordReveal';
 import { NavbarBar } from '../components/layout/Navbar';
+import { IntroDesk, IntroFlyBack, IntroFlyFront, IntroParticles } from '../components/hero/IntroScene';
 import useIntroZoom from '../hooks/useIntroZoom';
 import { company, hero } from '../data/site';
 
 /**
- * Giriş: site bir monitörün ekranında açılır; kaydırdıkça ekrana yaklaşılır ve ekran tüm görüntüyü
- * kapladığında hero sitenin kendisi olur. Ekran tam olarak görüntü alanı boyutundadır; monitör kasası
+ * Giriş: site, masadaki bir monitörün ekranında açılır; çevresinde arayüz parçaları uçuşur. Kaydırdıkça
+ * ekrana dalınır (kartlar ve ışık parçacıkları kameraya doğru akar) ve ekran tüm görüntüyü kapladığında
+ * hero sitenin kendisi olur. Ekran tam olarak görüntü alanı boyutundadır; monitör kasası
  * ekranın dışına çizilir ve sahne küçültülerek başlar, bu yüzden son karede hiçbir sıçrama olmaz.
  * Görünüm index.css > .intro içinde; hareket azaltma tercihinde düz hero olarak görünür.
  */
@@ -26,10 +28,19 @@ export default function Hero() {
       <span id="anasayfa" className="intro-anchor" aria-hidden="true" />
 
       <div className="intro-sticky">
+        <span className="intro-room" aria-hidden="true" />
+        <IntroParticles />
+        <IntroFlyBack />
+
         <div className="intro-stage">
           <div className="intro-device" aria-hidden="true">
+            <span className="intro-bias" />
+            <IntroDesk />
             <span className="intro-stand" />
             <span className="intro-base" />
+            <span className="intro-case">
+              <i className="intro-cam" />
+            </span>
           </div>
 
           <section
@@ -78,10 +89,13 @@ export default function Hero() {
               <NavbarBar />
             </div>
             <span className="intro-glare" aria-hidden="true" />
+            <span className="intro-power" aria-hidden="true" />
           </section>
 
           <span className="intro-island" aria-hidden="true" />
         </div>
+
+        <IntroFlyFront />
 
         <p className="intro-cue" aria-hidden="true">
           Kaydırın
