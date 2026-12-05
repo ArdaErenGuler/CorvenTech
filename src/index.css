@@ -113,23 +113,6 @@
 }
 
 @layer base {
-  :root {
-    /* İçerik sütununun genişliği (Container ile aynı): yan çerçeve çizgileri bunu izler */
-    --content-w: 72rem;
-  }
-
-  @media (min-width: 1536px) {
-    :root {
-      --content-w: 80rem;
-    }
-  }
-
-  @media (min-width: 1800px) {
-    :root {
-      --content-w: 88rem;
-    }
-  }
-
   html {
     color-scheme: dark;
     /* Modal açılınca kaydırma çubuğu kaybolup sayfa yatay kaymasın */
@@ -142,6 +125,14 @@
     position: relative;
     overflow-x: hidden;
     background-color: var(--color-ink);
+    /* Geniş ekranda yanlar düz siyah şerit gibi durmasın: üstte hafifçe aydınlanan, tüm sayfaya
+       yayılan nötr (mor olmayan) tek bir zemin; ekranla birlikte sabit kalır */
+    background-image: radial-gradient(
+      ellipse 110rem 70rem at 50% -8rem,
+      #19191c 0%,
+      var(--color-ink) 72%
+    );
+    background-attachment: fixed;
     color: var(--color-body);
     font-family: var(--font-sans);
     line-height: 1.55;
@@ -149,37 +140,17 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Arka plan dokusu: üstte yukarıdan aşağı sönen, geniş ekranda ayrıca içeriğin iki yanında
-     her bölümde görünen ince nokta ızgarası (yanlar boş siyah kalmasın) */
+  /* Arka plan dokusu: yukarıdan aşağı sönümlenen ince nokta ızgarası */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px);
     background-size: 34px 34px;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 60%),
-      linear-gradient(to right, #000 0%, transparent 26%, transparent 74%, #000 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, transparent 60%),
-      linear-gradient(to right, #000 0%, transparent 26%, transparent 74%, #000 100%);
-    -webkit-mask-composite: source-over;
-    mask-composite: add;
-  }
-
-  /* İçerik sütununun iki kenarında sayfa boyunca inen ince çerçeve çizgileri (yalnızca geniş ekranda) */
-  @media (min-width: 1400px) {
-    body::after {
-      content: "";
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: max(0px, calc((100vw - var(--content-w)) / 2));
-      right: max(0px, calc((100vw - var(--content-w)) / 2));
-      z-index: 0;
-      pointer-events: none;
-      border-inline: 1px solid rgb(255 255 255 / 0.07);
-    }
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 60%);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 60%);
   }
 
   #root {
