@@ -765,12 +765,15 @@ export function mountHeroScene(canvas, host) {
 
     const halfHeight = Math.tan((camera.fov * Math.PI) / 360) * CAMERA_Z;
     const halfWidth = halfHeight * camera.aspect;
+    // Giriş animasyonunda sahne küçültülmüş monitör ekranındadır: ekrandaki ölçüler CSS ölçeğine bölünür.
+    const hostRect = host.getBoundingClientRect();
+    const cssScale = hostRect.width / width || 1;
     // Geniş ekranda cihazlar başlığın sağında. Başlığın neredeyse tüm genişliği kapladığı orta ve dar
     // ekranlarda paragraf ve düğmelerin altındaki boş alana iner.
     if (narrow) {
       // Dar ekranda cihazlar düğmelerin altındaki ayrılmış boşluğa yerleşir (Hero'nun alt dolgusu), yazıyla çakışmaz.
       const content = host.nextElementSibling;
-      const contentBottom = content ? content.getBoundingClientRect().bottom - host.getBoundingClientRect().top : height * 0.6;
+      const contentBottom = content ? (content.getBoundingClientRect().bottom - hostRect.top) / cssScale : height * 0.6;
       const pxToWorld = (2 * halfHeight) / height;
       const topWorld = halfHeight - (contentBottom + 28) * pxToWorld;
       const available = Math.max(0.5, topWorld + halfHeight - 16 * pxToWorld);
@@ -782,7 +785,7 @@ export function mountHeroScene(canvas, host) {
       // Beyaz zeminde koyu cihazlar yazının arkasına girerse başlık okunmaz: grubun sol kenarı metin
       // sütununun sağında kalır. Yer darsa grup küçülür (arka pencerenin sağdan taşmasına izin verilir).
       const text = host.parentElement?.querySelector('h1');
-      const textRight = text ? text.getBoundingClientRect().right - host.getBoundingClientRect().left : width * 0.5;
+      const textRight = text ? (text.getBoundingClientRect().right - hostRect.left) / cssScale : width * 0.5;
       const leftWorld = ((textRight + 32) / width) * 2 * halfWidth - halfWidth;
       const scale = Math.min(0.88, halfHeight / 4.4, (halfWidth - leftWorld) / GROUP_SPAN);
       const x = Math.max(halfWidth * 0.74, leftWorld + GROUP_LEFT * scale);
@@ -802,7 +805,9 @@ export function mountHeroScene(canvas, host) {
   let scroll = 0;
 
   function update(seconds) {
-    const target01 = clamp01(window.scrollY / Math.max(1, height));
+    // Giriş animasyonu varsa kaydırma, animasyonun bittiği yerden sayılır.
+    const introEnd = Number(document.documentElement.dataset.introEnd) || 0;
+    const target01 = clamp01((window.scrollY - introEnd) / Math.max(1, height));
     scroll += (target01 - scroll) * 0.08;
 
     rig.position.set(layout.x, layout.y + scroll * 0.8, 0);

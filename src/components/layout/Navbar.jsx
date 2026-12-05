@@ -31,6 +31,48 @@ function NavLink({ label, href, active }) {
   );
 }
 
+/**
+ * Üst çubuğun içeriği: logo, menü bağlantıları ve düğmeler. Gerçek navbar'da ve giriş animasyonundaki
+ * monitörün ekranında (etkileşimsiz kopya olarak) aynı düzenle kullanılır.
+ */
+export function NavbarBar({ active = null, drawerOpen = false, onContact, onMenu }) {
+  return (
+    <Container className="flex h-18 items-center justify-between gap-6">
+      <Logo />
+
+      <nav aria-label="Ana menü" className="hidden xl:block">
+        <ul className="flex items-center gap-7">
+          {navLinks.map((link) => (
+            <li key={link.href}>
+              <NavLink {...link} active={active === link.href.slice(1)} />
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="flex items-center gap-3">
+        {/* Dar ekranda gizlenir; oradaki karşılığı mobil çekmecedeki düğmedir.
+            Gizleme sarmalayıcıda yapılır: Button'ın kendi inline-flex sınıfı "hidden"ı ezerdi. */}
+        <span className="hidden sm:block">
+          <Button onClick={onContact} size="sm" icon="arrow-right">
+            Bize Ulaşın
+          </Button>
+        </span>
+        <button
+          type="button"
+          onClick={onMenu}
+          aria-expanded={drawerOpen}
+          aria-controls="mobile-drawer"
+          aria-label="Menüyü aç"
+          className="grid size-11 place-items-center rounded-lg border border-line text-heading transition-colors hover:border-line-accent xl:hidden"
+        >
+          <Icon name="menu" className="size-5" strokeWidth={2} />
+        </button>
+      </div>
+    </Container>
+  );
+}
+
 export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const scrolled = useScrolled(24);
@@ -52,45 +94,19 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Sabit yükseklik, bulanıklık yok: kaydırınca yalnızca zemin ve alt çizgi belirir */}
+      {/* Sabit yükseklik, bulanıklık yok: kaydırınca yalnızca zemin ve alt çizgi belirir.
+          Giriş animasyonu sürerken gizlidir (site-header, index.css). */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200 ${
+        className={`site-header fixed inset-x-0 top-0 z-50 border-b ${
           scrolled ? 'border-line bg-ink' : 'border-transparent bg-transparent'
         }`}
       >
-        <Container className="flex h-18 items-center justify-between gap-6">
-          <Logo />
-
-          <nav aria-label="Ana menü" className="hidden xl:block">
-            <ul className="flex items-center gap-7">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <NavLink {...link} active={active === link.href.slice(1)} />
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            {/* Dar ekranda gizlenir; oradaki karşılığı mobil çekmecedeki düğmedir.
-                Gizleme sarmalayıcıda yapılır: Button'ın kendi inline-flex sınıfı "hidden"ı ezerdi. */}
-            <span className="hidden sm:block">
-              <Button onClick={openContact} size="sm" icon="arrow-right">
-                Bize Ulaşın
-              </Button>
-            </span>
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-expanded={drawerOpen}
-              aria-controls="mobile-drawer"
-              aria-label="Menüyü aç"
-              className="grid size-11 place-items-center rounded-lg border border-line text-heading transition-colors hover:border-line-accent xl:hidden"
-            >
-              <Icon name="menu" className="size-5" strokeWidth={2} />
-            </button>
-          </div>
-        </Container>
+        <NavbarBar
+          active={active}
+          drawerOpen={drawerOpen}
+          onContact={openContact}
+          onMenu={() => setDrawerOpen(true)}
+        />
       </header>
 
       <MobileDrawer

@@ -54,7 +54,7 @@ export function LogoMark({ className = 'size-10' }) {
 }
 
 /** Marka bloğu: amblem + tek satır marka adı. */
-export default function Logo({ href = '#top', className = '' }) {
+export default function Logo({ href = '#anasayfa', className = '' }) {
   return (
     <a
       href={href}
