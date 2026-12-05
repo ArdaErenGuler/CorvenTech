@@ -6,14 +6,14 @@ import Reveal from '../components/ui/Reveal';
 import HeroBackdrop from '../components/hero/HeroBackdrop';
 import WordReveal from '../components/ui/WordReveal';
 import { NavbarBar } from '../components/layout/Navbar';
-import { IntroDesk, IntroFlyBack, IntroFlyFront, IntroParticles } from '../components/hero/IntroScene';
+import { IntroParticles, IntroSmoke } from '../components/hero/IntroScene';
 import useIntroZoom from '../hooks/useIntroZoom';
 import { company, hero } from '../data/site';
 
 /**
- * Giriş: site, masadaki bir monitörün ekranında açılır; çevresinde arayüz parçaları uçuşur. Kaydırdıkça
- * ekrana dalınır (kartlar ve ışık parçacıkları kameraya doğru akar) ve ekran tüm görüntüyü kapladığında
- * hero sitenin kendisi olur. Ekran tam olarak görüntü alanı boyutundadır; monitör kasası
+ * Giriş: site, mor dumanın içinde uzakta duran bir monitörün ekranında açılır. Kaydırdıkça ekrana
+ * dalınır (duman dışa açılır, ışık parçacıkları kameraya doğru akar) ve ekran tüm görüntüyü
+ * kapladığında hero sitenin kendisi olur. Ekran tam olarak görüntü alanı boyutundadır; monitör kasası
  * ekranın dışına çizilir ve sahne küçültülerek başlar, bu yüzden son karede hiçbir sıçrama olmaz.
  * Görünüm index.css > .intro içinde; hareket azaltma tercihinde düz hero olarak görünür.
  */
@@ -30,12 +30,10 @@ export default function Hero() {
       <div className="intro-sticky">
         <span className="intro-room" aria-hidden="true" />
         <IntroParticles />
-        <IntroFlyBack />
 
         <div className="intro-stage">
           <div className="intro-device" aria-hidden="true">
             <span className="intro-bias" />
-            <IntroDesk />
             <span className="intro-stand" />
             <span className="intro-base" />
             <span className="intro-case">
@@ -95,7 +93,7 @@ export default function Hero() {
           <span className="intro-island" aria-hidden="true" />
         </div>
 
-        <IntroFlyFront />
+        <IntroSmoke />
 
         <p className="intro-cue" aria-hidden="true">
           Kaydırın
