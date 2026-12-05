@@ -208,13 +208,14 @@ function Grid({ header }) {
   const layerRef = useParallax();
 
   return (
-    <section id="referanslar" className="relative border-t border-line py-20 md:py-28">
+    <section id="referanslar" className="relative border-t border-line py-16 md:py-28">
       <Container>
         {header}
 
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Telefonda yana kaydırmalı şerit (kart kenarda yarım görünür); sm ve üstünde ızgara */}
+        <ul className="-mx-6 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-12 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden">
           {references.map((item, index) => (
-            <Reveal as="li" key={item.id} delay={(index % 3) * 80} className="[perspective:1000px]">
+            <Reveal as="li" key={item.id} delay={(index % 3) * 80} className="w-[80%] shrink-0 snap-start [perspective:1000px] sm:w-auto">
               <a
                 href={item.url}
                 target="_blank"
@@ -241,13 +242,13 @@ function Grid({ header }) {
                   </div>
                 </div>
 
-                <div className="flex flex-1 flex-col px-6 py-6">
+                <div className="flex flex-1 flex-col px-5 py-5 sm:px-6 sm:py-6">
                   <h3 className="text-lg font-bold text-heading">{item.name}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted">
                     {item.category}
                     {item.location && ` · ${item.location}`}
                   </p>
-                  <p className="mt-5 flex items-center gap-1.5 text-sm font-semibold text-accent-light">
+                  <p className="mt-4 flex items-center gap-1.5 text-sm font-semibold text-accent-light sm:mt-5">
                     {/* Punycode adres okunur hâliyle yazılır; uzun adres dar kartta alt satıra taşabilsin */}
                     <span className="min-w-0 break-words">{item.domain}</span>
                     <Icon

@@ -1,8 +1,8 @@
 import Container from './Container';
 
 const PADDINGS = {
-  default: 'py-20 md:py-28',
-  compact: 'py-16 md:py-20',
+  default: 'py-16 md:py-28',
+  compact: 'py-12 md:py-20',
 };
 
 /**

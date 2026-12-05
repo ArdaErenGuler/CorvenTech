@@ -17,14 +17,14 @@ function BrandMark({ name, logo }) {
         height="150"
         loading="lazy"
         decoding="async"
-        className="size-16 shrink-0 rounded-full border border-line bg-white object-cover"
+        className="size-12 shrink-0 rounded-full border border-line bg-white sm:size-16 object-cover"
       />
     );
   }
   return (
     <span
       aria-hidden="true"
-      className="grid size-16 shrink-0 place-items-center rounded-full border border-line-strong bg-surface-2 text-lg font-extrabold tracking-wide text-accent-light"
+      className="grid size-12 shrink-0 place-items-center sm:size-16 rounded-full border border-line-strong bg-surface-2 text-base font-extrabold tracking-wide text-accent-light sm:text-lg"
     >
       {initials(name)}
     </span>
@@ -45,7 +45,7 @@ export default function SocialMedia() {
         <SectionHeader index="03" tag={tag} title={title} description={description} />
       </Reveal>
 
-      <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-10 grid gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {socialAccounts.map((item, index) => (
           <Reveal as="li" key={item.id} delay={(index % 4) * 80} className="[perspective:1000px]">
             <a
@@ -53,21 +53,21 @@ export default function SocialMedia() {
               target="_blank"
               rel="noopener noreferrer"
               {...tilt}
-              className="spotlight group flex h-full min-h-52 transform-[rotateX(var(--tilt-x,0deg))_rotateY(var(--tilt-y,0deg))] flex-col justify-between gap-6 rounded-lg border border-line bg-ink-soft p-6 transition-[transform,border-color] duration-300 ease-out will-change-transform hover:border-line-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="spotlight group flex h-full transform-[rotateX(var(--tilt-x,0deg))_rotateY(var(--tilt-y,0deg))] items-center gap-4 rounded-lg border border-line bg-ink-soft p-4 sm:min-h-52 sm:flex-col sm:items-stretch sm:justify-between sm:gap-6 sm:p-6 transition-[transform,border-color] duration-300 ease-out will-change-transform hover:border-line-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <div className="flex items-start justify-between gap-4">
                 <BrandMark name={item.name} logo={item.logo} />
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-dim">
+                <span className="hidden items-center gap-1.5 text-xs font-semibold text-dim sm:flex">
                   <Icon name="instagram" className="size-4 shrink-0" strokeWidth={2} />
                   {item.platform}
                 </span>
               </div>
 
-              <div>
-                <h3 className="text-lg font-bold text-heading">{item.name}</h3>
+              <div className="min-w-0 flex-1 sm:flex-none">
+                <h3 className="text-base font-bold text-heading sm:text-lg">{item.name}</h3>
                 <p className="mt-1 text-sm text-muted">{item.category}</p>
 
-                <p className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4 text-sm font-semibold text-accent-light">
+                <p className="mt-2 flex items-center justify-between gap-3 text-sm font-semibold text-accent-light sm:mt-4 sm:border-t sm:border-line sm:pt-4">
                   <span className="min-w-0 break-words">{item.handle}</span>
                   <Icon
                     name="arrow-up-right"

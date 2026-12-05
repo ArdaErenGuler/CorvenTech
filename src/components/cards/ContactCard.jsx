@@ -104,19 +104,19 @@ export default function ContactCard({ channel, compact = false }) {
   }
 
   return (
-    <div className="spotlight group flex h-full flex-col rounded-lg border border-line bg-ink-soft p-6 transition-colors hover:border-line-accent sm:p-7">
+    <div className="spotlight group flex h-full flex-col rounded-lg border border-line bg-ink-soft p-5 transition-colors hover:border-line-accent sm:p-7">
       <span className={`grid size-14 place-items-center rounded-2xl ${badge}`}>
         <Icon name={icon} className="size-7" strokeWidth={1.8} />
       </span>
 
-      <p className="mt-6 text-sm font-semibold text-muted">{label}</p>
+      <p className="mt-5 text-sm font-semibold text-muted sm:mt-6">{label}</p>
       <div className="mt-1 flex items-center gap-2">
         {/* Uzun e-posta adresi dar kartta kırpılmasın, gerekirse alt satıra taşsın */}
         <p className="min-w-0 text-lg font-bold break-words text-heading">{value}</p>
         {copyButton}
       </div>
 
-      <div className="mt-auto pt-7">{button}</div>
+      <div className="mt-auto pt-5 sm:pt-7">{button}</div>
     </div>
   );
 }
